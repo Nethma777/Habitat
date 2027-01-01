@@ -2,19 +2,8 @@ import { Router } from 'express';
 import { transaction } from '../db.js';
 import { isOldEnough, passwordProblem, readEmail, readPassword, readSettings, readSignup } from './fields.js';
 import { createLimits } from './limits.js';
+import { publicUser } from './user.js';
 import { hashPassword, hashSecret, newSecret, passwordMatches } from './secrets.js';
-
-const publicUser = (row) => ({
-  id: row.id,
-  name: row.name,
-  email: row.email,
-  emailConfirmed: row.email_confirmed_at !== null,
-  timeZone: row.time_zone,
-  weekStart: row.week_start,
-  textSize: row.text_size,
-  reducedMotion: row.reduced_motion,
-  recapsSeen: row.recaps_seen,
-});
 
 const MAX_LINKS_PER_HOUR = 3;
 const checkFields = (res, fields) => res.status(400).json({ error: 'Please check the marked fields.', fields });
@@ -97,16 +86,16 @@ export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
 
   routes.get('/me', sessions.requireUser, (req, res) => res.json({ user: publicUser(req.user) }));
 
-  routes.patch('/me', sessions.requireUser, async (req, res) => {
+  routes.patch('/me', sessions.requireOpen, async (req, res) => {
     const { value, fields } = readSettings(req.body);
     if (Object.keys(fields).length) return checkFields(res, fields);
-    const { rows } = await pool.query(
+    await pool.query(
       `UPDATE users SET name = COALESCE($2, name), time_zone = COALESCE($3, time_zone), week_start = COALESCE($4, week_start),
          text_size = COALESCE($5, text_size), reduced_motion = COALESCE($6, reduced_motion), recaps_seen = COALESCE($7, recaps_seen)
-       WHERE id = $1 RETURNING *`,
+       WHERE id = $1`,
       [req.user.id, value.name, value.timeZone, value.weekStart, value.textSize, value.reducedMotion, value.recapsSeen],
     );
-    res.json({ user: publicUser(rows[0]) });
+    res.json({ user: publicUser((await sessions.find(req)).user) });
   });
 
   routes.post('/login', perAddress, perLogin, async (req, res) => {

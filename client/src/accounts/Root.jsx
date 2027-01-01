@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Journals from '../journals/Journals.jsx';
 import Account from './Account.jsx';
 import { api } from './api.js';
+import Lock from './Lock.jsx';
+import { lockServer, markOpen, useQuietLock, wasReopened } from './useLock.js';
 import Welcome, { Cover } from './Welcome.jsx';
 
 // Emailed links look like /#confirm?token=... The code is taken out of the address bar at once.
@@ -11,6 +13,8 @@ function takeLink() {
   window.history.replaceState(null, '', window.location.pathname);
   return { purpose, token };
 }
+
+const LAST_WORDS = 500;
 
 export default function Root() {
   const [user, setUser] = useState(undefined); // undefined: not known yet, null: logged out
@@ -23,7 +27,12 @@ export default function Root() {
   const loadUser = useCallback(async () => {
     setProblem(null);
     try {
-      setUser((await api('GET', '/me')).user);
+      const { user: found } = await api('GET', '/me');
+      if (found.hasPin && !found.isLocked && wasReopened()) {
+        await lockServer();
+        found.isLocked = true;
+      }
+      setUser(found);
     } catch (error) {
       if (error.status === 401) setUser(null);
       else setProblem(error.message);
@@ -47,6 +56,8 @@ export default function Root() {
 
   useEffect(() => {
     const onHash = () => openLink().then((used) => used && loadUser());
+    const onLocked = () => setUser((known) => (known?.hasPin ? { ...known, isLocked: true } : known));
+    window.addEventListener('habitat:locked', onLocked);
     const onLoggedOut = () => setUser((known) => (known ? null : known));
     window.addEventListener('habitat:logged-out', onLoggedOut);
     window.addEventListener('hashchange', onHash);
@@ -57,12 +68,22 @@ export default function Root() {
     return () => {
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('habitat:logged-out', onLoggedOut);
+      window.removeEventListener('habitat:locked', onLocked);
     };
   }, [openLink, loadUser]);
 
   useEffect(() => {
     document.documentElement.dataset.reducedMotion = Boolean(user?.reducedMotion);
-  }, [user?.reducedMotion]);
+    document.documentElement.dataset.textSize = user?.textSize ?? 'normal';
+  }, [user?.reducedMotion, user?.textSize]);
+
+  // First the journal leaves the screen, which sends its last words. Then the server closes the door.
+  const lock = useCallback(() => {
+    setAccountOpen(false);
+    setUser((known) => known && { ...known, isLocked: true });
+    setTimeout(lockServer, LAST_WORDS);
+  }, []);
+  useQuietLock(Boolean(user?.hasPin && !user.isLocked), lock);
 
   const loggedIn = Boolean(user);
   useEffect(() => {
@@ -78,6 +99,12 @@ export default function Root() {
     }
   };
 
+  const deleted = (forget) => {
+    changeUser(null);
+    setNotice('Your account and everything in it are deleted.');
+    setTimeout(forget); // after the journal has closed, so it cannot keep a last copy
+  };
+
   if (resetToken || user === null) {
     return (
       <Welcome
@@ -85,6 +112,7 @@ export default function Root() {
         resetToken={resetToken}
         onUser={(next) => {
           setNotice(null);
+          markOpen();
           setUser(next);
         }}
         onResetDone={(message) => {
@@ -105,6 +133,10 @@ export default function Root() {
   }
   if (!user) return <p className="opening" role="status">Opening your journal…</p>;
 
+  if (user.isLocked) {
+    return <Lock name={user.name} onUser={(next) => { if (next) markOpen(); changeUser(next); }} />;
+  }
+
   const resend = async () => {
     try {
       await api('POST', '/email/resend');
@@ -115,7 +147,7 @@ export default function Root() {
   };
   return (
     <>
-      {accountOpen && <Account user={user} onUser={changeUser} onClose={() => setAccountOpen(false)} />}
+      {accountOpen && <Account user={user} onUser={changeUser} onLock={lock} onDeleted={deleted} onClose={() => setAccountOpen(false)} />}
       <div hidden={accountOpen}>
         {(notice || !user.emailConfirmed) && (
           <div className="reminder">

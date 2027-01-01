@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { api } from './api.js';
 import { Field, Form } from './Form.jsx';
+import Privacy from './Privacy.jsx';
 import { Cover } from './Welcome.jsx';
 
 const ZONES = Intl.supportedValuesOf?.('timeZone') ?? [];
@@ -17,7 +18,7 @@ function Choose({ label, hint, name, options, value }) {
   );
 }
 
-export default function Account({ user, onUser, onClose }) {
+export default function Account({ user, onUser, onLock, onDeleted, onClose }) {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
   const logOut = (path) => async () => {
@@ -35,9 +36,9 @@ export default function Account({ user, onUser, onClose }) {
       {saved && <p className="notice" role="status">Your changes are saved.</p>}
       <Form
         action="Save"
-        onSend={async ({ name, timeZone, weekStart, reducedMotion }) => {
+        onSend={async ({ name, timeZone, weekStart, textSize, reducedMotion }) => {
           setSaved(false);
-          onUser((await api('PATCH', '/me', { name, timeZone, weekStart, reducedMotion: reducedMotion === 'on' })).user);
+          onUser((await api('PATCH', '/me', { name, timeZone, weekStart, textSize, reducedMotion: reducedMotion === 'on' })).user);
           setSaved(true);
         }}
       >
@@ -47,6 +48,7 @@ export default function Account({ user, onUser, onClose }) {
             <Choose label="Time zone" name="timeZone" hint="This decides when a new day starts." value={user.timeZone}
               options={[...new Set([user.timeZone, ...ZONES])].map((zone) => [zone, zone.replaceAll('_', ' ')])} />
             <Choose label="First day of the week" name="weekStart" hint="Used for weeks, calendars and new week goals." value={user.weekStart} options={[['monday', 'Monday'], ['sunday', 'Sunday']]} />
+            <Choose label="Text size" name="textSize" value={user.textSize} options={[['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger']]} />
             <label className="tick">
               <input type="checkbox" name="reducedMotion" defaultChecked={user.reducedMotion} />
               Less movement
@@ -54,6 +56,7 @@ export default function Account({ user, onUser, onClose }) {
           </>
         )}
       </Form>
+      <Privacy user={user} onUser={onUser} onLock={onLock} onDeleted={onDeleted} />
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="account-exit">
         <button type="button" onClick={logOut('/logout')}>Log out</button>

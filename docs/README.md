@@ -14,6 +14,7 @@ Habitat is a digital journal and habit tracker. People decorate pages like a pap
 | [6. Design guide](06-design-guide.md) | How should it look and feel? |
 | [7. Decisions](07-decisions.md) | What was chosen, why, and what is still open? |
 | [Release 1 roadmap](plans/release-1-roadmap.md) | In what order do we build it? |
+| [Launch checklist](launch-checklist.md) | What must be true before other people use it? |
 
 If two documents disagree, the SRS decides what the software does and the scope decides which release it belongs to.
 

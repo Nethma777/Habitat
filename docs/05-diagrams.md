@@ -109,7 +109,7 @@ flowchart TB
         TR[Habits, moods, goals]
         CA[Calculation rules]
         PH[Photo cleaning]
-        JB[Timed jobs<br/>bin, deletion, exports]
+        JB[Timed jobs<br/>bin, unused photos, deletion]
         API --> AU & JO & TR & PH
         TR --> CA
     end
@@ -146,6 +146,7 @@ erDiagram
         text email UK
         text password_hash
         text pin_hash
+        int pin_tries
         timestamp email_confirmed_at
         timestamp age_checked_at
         text time_zone
@@ -159,7 +160,7 @@ erDiagram
         int id PK
         int user_id FK
         text token_hash UK
-        boolean is_locked
+        timestamp unlocked_until
         timestamp last_used_at
     }
     EMAIL_TOKENS {
@@ -242,6 +243,9 @@ erDiagram
         int target_days
         timestamp completed_at
     }
+    FILES_TO_DELETE {
+        text storage_key PK
+    }
     LETTERS {
         int id PK
         int page_id FK
@@ -270,6 +274,8 @@ erDiagram
 - `content` holds a page's style, sections and decorations together, because a page is always opened and saved as a whole. Until photo storage arrives in step 6, photos are inside it too.
 - `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages, whose month always matches it.
 - A page stores only the number of a photo. `unused_since` is set while no page shows the photo, and after 7 days it is deleted.
+- `unlocked_until` matters only for someone with a PIN. After that moment the server refuses journal content on that device until it is unlocked.
+- `files_to_delete` belongs to nobody. It lists the photo files of deleted accounts until each file is really gone.
 - Writing is stored as a tree of known parts (lines, headings, lists, bold and italic), never as web page code.
 - `carried_from` is the older goal this one was copied from. A goal can be brought along only once.
 - `completed_at` is only for goals ticked by hand. Linked goals are calculated.

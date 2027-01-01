@@ -4,6 +4,7 @@ import { createSessions } from './accounts/sessions.js';
 import { createLimits } from './accounts/limits.js';
 import { journalRoutes } from './journals/routes.js';
 import { photoRoutes } from './photos/routes.js';
+import { privacyRoutes } from './privacy/routes.js';
 import { trackingRoutes } from './tracking/routes.js';
 
 export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits }) {
@@ -19,15 +20,17 @@ export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = fa
     next();
   });
   const sessions = createSessions({ pool, secureCookies });
-  app.use('/api/photos', sessions.requireUser);
-  app.use('/api', photoRoutes({ pool, photoStore, perUpload: createLimits(limits).perUpload, photoSpace: limits?.photoSpace }));
+  const { perUpload, perExport, perPassword } = createLimits(limits);
+  app.use('/api/photos', sessions.requireOpen);
+  app.use('/api', photoRoutes({ pool, photoStore, perUpload, photoSpace: limits?.photoSpace }));
   // Older pages hold their photos inside, so they may be large, but only for someone who is logged in.
-  app.use(['/api/journals', '/api/pages'], sessions.requireUser, express.json({ limit: '12mb' }));
+  app.use(['/api/journals', '/api/pages'], sessions.requireOpen, express.json({ limit: '12mb' }));
   app.use(express.json({ limit: '20kb' }));
 
+  app.use('/api', privacyRoutes({ pool, photoStore, mailer, sessions, perPassword, perExport }));
   app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions }));
   app.use('/api', journalRoutes({ pool }));
-  app.use(['/api/days', '/api/habits', '/api/moods', '/api/goals'], sessions.requireUser);
+  app.use(['/api/days', '/api/habits', '/api/moods', '/api/goals'], sessions.requireOpen);
   app.use('/api', trackingRoutes({ pool }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));

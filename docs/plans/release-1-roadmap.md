@@ -12,7 +12,7 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 | 6. Full customizing and diary | Use ten themes (done early, after step 3), 60 stickers, photos, lettering and diary pages | FR-15 to FR-25, FR-29 to FR-31, FR-47 to FR-49 |
 | 7. Privacy and launch check | Lock, export and delete, then test with real people | FR-05 to FR-07, all NFRs |
 
-**Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but text size has no control on the account screen yet. Time zone and first day of week got theirs in step 4.
+**Left from step 2:** the server already stores time zone, first day of week and text size (FR-08). Time zone and first day of week got a control in step 4, and text size in step 7.
 
 **Left from step 3:** diary and mood pages were to join the gallery in step 6. Both are done, and so is private storage for photos. Photos added before step 6 stay inside their page and still open.
 
@@ -20,7 +20,9 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 
 **Left from step 5:** a period older than the last one is found by stepping back with the links, with no list of all recaps.
 
-**Left from step 6:** text size still has no control on the account screen. Deleting an account in step 7 must also delete its photo files. Changing a theme keeps the stickers already on the page.
+**Left from step 6:** changing a theme keeps the stickers already on the page.
+
+**Left from step 7:** the lock, download and account deletion are built. The launch check is not finished: testing with real people, hosting, backups and a security review by someone else are in the [launch checklist](../launch-checklist.md).
 
 ## Why this order
 

@@ -30,7 +30,7 @@ export function PasswordField(props) {
 }
 
 // Collects the fields, sends them once, and shows what went wrong. `children` receives the field problems.
-export function Form({ action, onSend, children }) {
+export function Form({ action, isDanger = false, onSend, children }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const form = useRef(null);
@@ -55,7 +55,7 @@ export function Form({ action, onSend, children }) {
     <form ref={form} noValidate onSubmit={send}>
       {error && Object.keys(fields).length === 0 && <p className="form-error" role="alert">{error.message}</p>}
       {children(fields)}
-      <button type="submit" className="primary" aria-disabled={busy}>{busy ? 'One moment…' : action}</button>
+      <button type="submit" className={isDanger ? 'danger' : 'primary'} aria-disabled={busy}>{busy ? 'One moment…' : action}</button>
     </form>
   );
 }

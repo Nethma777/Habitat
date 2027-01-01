@@ -102,7 +102,8 @@ export function useTracking(userId, today) {
         setIsOffline(false);
         settle();
       } catch (error) {
-        if (!error.status || error.status >= 500 || error.status === 401) {
+        // Without internet, logged out or locked, it waits. Nothing that was logged is lost.
+        if (!error.status || error.status >= 500 || [401, 423, 429].includes(error.status)) {
           setIsOffline(true);
           break;
         }

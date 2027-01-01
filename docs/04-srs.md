@@ -27,7 +27,7 @@ Habitat is a responsive web app with a React front end, a Node.js and Express se
 | FR-03 | Members must be able to log in, log out, and end all sessions. Sessions end after 30 days without use. | US-02 |
 | FR-04 | Password reset links must work once, last one hour, and end all other sessions when used. | US-02 |
 | FR-05 | Members should be able to set a 4 to 6 digit PIN. While locked, the server must refuse journal content. The lock starts on reopening and after 5 minutes without activity. Five wrong tries require the password. | US-03 |
-| FR-06 | Export must create a ZIP with readable HTML pages, all data as JSON, and photos. The download link must require login and expire after 24 hours. | US-04 |
+| FR-06 | Export must create a ZIP with readable HTML pages, all data as JSON, and photos. The download must require login and an open lock. It is made while downloading and never stored, so no link stays behind. | US-04 |
 | FR-07 | Account deletion must require the password, remove access at once, delete live data within 24 hours and leave backups within 30 days. | US-05 |
 | FR-08 | Settings should include name, time zone, first day of week (Monday or Sunday), text size and reduced motion. | US-06 |
 

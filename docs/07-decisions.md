@@ -78,6 +78,17 @@ Colour themes change the words, watercolour and torn paper together. Later the s
 | Writing uses the Tiptap editor (MIT licence) and is saved as a tree of allowed parts | Web page code could hide something harmful |
 | iPhone photos are opened with libheif (LGPL 3.0 licence), used unchanged | iPhones save photos as HEIC, which most tools can't open |
 
+## Privacy (step 7)
+
+| Decision | Why |
+|---|---|
+| The server keeps the lock, not only the screen | A lock that only hides the page can be walked around by asking the server directly |
+| Five wrong PINs ask for the password, on every device | A 4 digit PIN has only 10,000 possibilities, so the number of tries must be small |
+| The download is made while it is sent, and never stored | The first plan had a link that lasts 24 hours. With no stored copy, there is nothing to leak. |
+| The download holds web pages and one data file, packed with yazl (MIT licence) | Any browser can read it in ten years, without Habitat |
+| Deleting happens at once, with no waiting period | People who ask for their diary to be gone expect it to be gone. A copy is offered first. |
+| Photo files of a deleted account are put on a list first | If a file can't be deleted at that moment, the server tries again every hour |
+
 ## Left to the builder
 
 - Libraries for the page editor and charts. Test a small editor with 100 decorations before choosing.

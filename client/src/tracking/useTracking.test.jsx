@@ -51,6 +51,18 @@ test('without internet a tick is kept on the device and sent later, even after c
   expect(result.current.entries[1][DAY].value).toBe(1);
   expect(sent(entry)).toHaveLength(2);
 });
+test('a tick made just as Habitat locks is kept, and sent after unlocking', async () => {
+  answers[entry] = [423, { error: 'Habitat is locked.' }];
+  const first = renderHook(() => useTracking(1, DAY));
+  await waitFor(() => expect(first.result.current.ready).toBe(true));
+  act(() => first.result.current.tick(READ, DAY));
+  await waitFor(() => expect(first.result.current.status).toBe('Not saved yet'));
+  first.unmount();
+  delete answers[entry];
+  const result = await open();
+  await waitFor(() => expect(result.current.status).toBe('Saved'));
+  expect(result.current.entries[1][DAY].value).toBe(1);
+});
 test('a waiting tick is sent when the internet returns', async () => {
   answers[entry] = 'offline';
   const result = await open();

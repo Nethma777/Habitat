@@ -29,7 +29,15 @@ Photos are kept as files in `server/photos`, which Git ignores. Set `PHOTO_FOLDE
 - Only its owner can open it, and only while logged in.
 - Once no page uses it for 7 days, it is deleted. Pages in the bin still count as using it.
 
+## Lock, download and delete
+
+- With a PIN set, the server answers 423 for journal content until the device is unlocked. New private addresses need `requireOpen`, and `test/doors.test.js` fails if one is missing.
+- A download is made while it is sent and is never kept on the server.
+- Deleting an account removes its rows at once. Its photo files follow right after, or within the hour if one can't be deleted yet.
+
 ## Before it goes online
+
+The full list is in the [launch checklist](../docs/launch-checklist.md).
 
 - Use HTTPS in `APP_URL`, which also makes the cookie HTTPS-only.
 - Tell Express about the hosting company's proxy, so the limit on wrong tries counts each visitor separately.
