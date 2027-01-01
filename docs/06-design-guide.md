@@ -54,15 +54,24 @@ Each square also has a thin outline, and opening a day shows its details in word
 
 People can choose other lettering. If a font lacks a language's letters, a clear standard font takes over.
 
-## The five themes
+## The ten themes
 
-| Theme | Paper | Lettering | Art |
-|---|---|---|---|
-| **Pastel bouquet** (main) | Dotted, white | Old letter and hand printing | Mixed pastel flowers, watercolour |
-| Soft blue | Dotted, white | Brush and hand printing | Blue wash, torn edges, blue flowers |
-| Garden letter | Lined, pale sage | Old letter and book type | Sage leaves, pale blue flowers |
-| Cherry scrapbook | Grid, pink | Chunky and playful | Bows, cherries, gingham |
-| Night sky | Dotted, indigo | Flowing and rounded | Moon, stars, gel pen colours |
+Each theme is a whole mood: a book cover, page art, paper, lettering and colours. Picking a cover picks its matching pages, and a journal or a single page can use another theme.
+
+| Theme | Cover | Pages |
+|---|---|---|
+| **Pastel bouquet** (main) | Peonies and leaves, old letter | Dotted white, watercolour, torn paper |
+| Ribbon and lace | Satin bow on pink stripes | Blush, lace edges |
+| Cherry picnic | Gingham, round label, cherries | Grid, gingham edge, chunky lettering |
+| Wildflower meadow | Hills, poppies, daisies and a low sun | Lined, clouds and a flower border |
+| Corner café | Striped awning and a pink cup | Warm white, awning, coffee beans |
+| Night sky | Gold moon, stars and clouds | Dotted indigo, gold titles |
+| Old library | Green cloth, gold moth and frame | Parchment, framed corners |
+| Seventies | Sunset arches and big daisies | Cream, rainbow waves, groovy lettering |
+| Seaside | Coral sun over patterned waves | Pale grid, waves |
+| Soft linen | White line flower on sage cloth | Plain, one drawn flower |
+
+Words reach at least 4.5:1 on every paper a theme offers, and a test checks this.
 
 ## Main layouts
 

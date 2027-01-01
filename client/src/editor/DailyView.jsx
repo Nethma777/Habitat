@@ -1,12 +1,13 @@
-import { Wash } from '../art/PageArt.jsx';
+import { sceneOf } from '../art/scenes.jsx';
 import { lookOf } from '../theme/looks.js';
 import Section from '../sections/Section.jsx';
 
 // One easy column for a phone. Placed decorations are only in Page view.
 export default function DailyView({ page, tracking, today, onToggle, onSectionChange }) {
+  const { Top } = sceneOf(page.style.theme);
   return (
     <article className={`daily paper-${page.style.paper}`} style={lookOf(page.style)}>
-      <Wash />
+      <Top />
       <h1 className="page-title">{page.title}</h1>
       {page.sections.map((section) => (
         <Section

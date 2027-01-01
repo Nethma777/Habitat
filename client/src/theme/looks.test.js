@@ -1,4 +1,4 @@
-import { COLOUR_THEMES, lookOf, PAPER_COLOURS } from './looks.js';
+import { COLOUR_THEMES, lookOf, PAGE_FONTS, PAPER_COLOURS, papersFor, THEMES, themeStyle, TITLE_FONTS } from './looks.js';
 
 const light = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -16,6 +16,35 @@ test('every colour theme is readable on every paper', () => {
       expect(contrast(ink, paper), `${id} writing on ${paper}`).toBeGreaterThanOrEqual(4.5);
     }
   }
+});
+test('every theme is readable on every paper it offers', () => {
+  for (const [id, { colours, titleFont, pageFont }] of Object.entries(THEMES)) {
+    expect(TITLE_FONTS).toHaveProperty(titleFont);
+    expect(PAGE_FONTS).toHaveProperty(pageFont);
+    for (const [paper] of papersFor(id)) {
+      expect(contrast(colours.title, paper), `${id} title on ${paper}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(colours.ink, paper), `${id} writing on ${paper}`).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+test('no two themes share a title lettering and title colour', () => {
+  const looks = Object.values(THEMES).map(({ colours, titleFont }) => titleFont + colours.title);
+  expect(new Set(looks).size).toBe(looks.length);
+});
+test('a theme brings its own paper, lettering and colours', () => {
+  const look = lookOf(themeStyle('sky'));
+  expect(look).toMatchObject({ '--paper': THEMES.sky.paperColor, '--title': THEMES.sky.colours.title });
+});
+test('a journal made with an old colour keeps that colour on the bouquet theme', () => {
+  expect(themeStyle('forest')).toMatchObject({ theme: 'bouquet', colours: 'forest' });
+});
+test('words stay readable when a saved paper or colour does not suit the theme', () => {
+  expect(lookOf({ ...themeStyle('sky'), paperColor: '#FBFAFC', colours: 'rose' })).toMatchObject({ '--paper': THEMES.sky.paperColor, '--title': THEMES.sky.colours.title });
+  expect(lookOf({ ...themeStyle('bouquet'), paperColor: THEMES.sky.paperColor })['--paper']).toBe(THEMES.bouquet.paperColor);
+});
+test('labels and notes keep dark writing on a dark page', () => {
+  const look = lookOf(themeStyle('sky'));
+  for (const label of ['#FFFDF3', '#F0EAFA']) expect(contrast(look['--note-ink'] ?? look['--ink'], label)).toBeGreaterThanOrEqual(4.5);
 });
 test('uses the chosen look', () => {
   const look = lookOf({ paperColor: '#FFF4F7', colours: 'rose', titleFont: 'chunky', pageFont: 'book' });

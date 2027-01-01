@@ -9,7 +9,7 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 | 3. Journals and pages | Create journals, add pages and have them saved to the account | FR-09 to FR-14, FR-26 to FR-28 |
 | 4. Habits, mood, goals and Today | Log a real day | FR-32 to FR-46 |
 | 5. Progress | See heat maps, recaps and trends | FR-50 to FR-58 |
-| 6. Full customizing and diary | Use five themes, 60 stickers, photos, lettering and diary pages | FR-15 to FR-25, FR-29 to FR-31, FR-47 to FR-49 |
+| 6. Full customizing and diary | Use ten themes (done early, after step 3), 60 stickers, photos, lettering and diary pages | FR-15 to FR-25, FR-29 to FR-31, FR-47 to FR-49 |
 | 7. Privacy and launch check | Lock, export and delete, then test with real people | FR-05 to FR-07, all NFRs |
 
 **Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but the account screen offers only name and less movement. The others get a control when the screens that use them exist (steps 4 and 5). 

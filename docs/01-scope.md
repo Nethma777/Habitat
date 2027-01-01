@@ -32,7 +32,7 @@ Anyone aged 13 or over. It is designed first for women in their 20s who keep aes
 | Customizing | Paper, themes, lettering, rearrangeable sections, stickers, tape, notes, photos, undo |
 | Tracking | Tick and number habits, ready-made habits, "beat yesterday" suggestion, mood, goals linked to habits |
 | Progress | Week, month and year heat maps, recaps, line chart, best day |
-| Look | Pastel bouquet plus four more themes |
+| Look | Pastel bouquet plus nine more themes |
 
 A blank page with photos, stickers and tape already works as a simple scrapbook in this release.
 

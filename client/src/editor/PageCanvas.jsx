@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { TornEdge, Wash } from '../art/PageArt.jsx';
+import { sceneOf } from '../art/scenes.jsx';
 import Section from '../sections/Section.jsx';
 import { lookOf } from '../theme/looks.js';
 import { heightFor, PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
 
 // The page keeps its own 800-unit size and is scaled as a whole, so saved positions always match.
 export default function PageCanvas({ page, tracking, today, scale = 1, onToggle, onSectionChange, onHeight, children }) {
+  const { Top, Bottom } = sceneOf(page.style.theme);
   const sheet = useRef(null);
   const [height, setHeight] = useState(PAGE_MIN_HEIGHT);
 
@@ -29,8 +30,8 @@ export default function PageCanvas({ page, tracking, today, scale = 1, onToggle,
         className={`paper paper-${page.style.paper}`}
         style={{ ...lookOf(page.style), minHeight: heightFor(page.decorations), transform: `scale(${scale})` }}
       >
-        <Wash />
-        <TornEdge />
+        <Top />
+        {Bottom && <Bottom />}
         <h1 className="page-title">{page.title}</h1>
         <div className="sections">
           {page.sections.map((section) => (

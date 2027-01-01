@@ -3,7 +3,7 @@ import { NOTES } from '../art/notes.js';
 import { ART } from '../art/stickers.jsx';
 import DraftText from '../sections/DraftText.jsx';
 import { newId } from './newId.js';
-import { COLOUR_THEMES, PAGE_FONTS, PAPER_COLOURS, PAPERS, TITLE_FONTS } from '../theme/looks.js';
+import { COLOUR_THEMES, lookOf, PAGE_FONTS, PAPERS, papersFor, THEMES, themeStyle, TITLE_FONTS } from '../theme/looks.js';
 import Icon from './icons.jsx';
 import { readPhoto } from './photos.js';
 import { createSection, PAGE_WIDTH } from './page.js';
@@ -115,14 +115,18 @@ const inFont = ([id, { name, family, size, weight }]) => [id, name, { fontFamily
 
 function Look({ style, onAction }) {
   const pick = (key) => (id) => onAction({ type: 'page/style', changes: { [key]: id } });
-  const themes = Object.entries(COLOUR_THEMES).map(([id, { name, title, washA, washB }]) => [id, name, undefined, [title, washA, washB]]);
+  const theme = Object.hasOwn(THEMES, style.theme ?? '') ? style.theme : 'bouquet';
+  const themes = Object.entries(THEMES).map(([id, { name, paperColor, colours }]) => [id, name, undefined, [paperColor, colours.washA, colours.title]]);
+  const own = theme === 'bouquet' ? [] : [['own', 'Theme colours', undefined, [THEMES[theme].colours.title, THEMES[theme].colours.washA, THEMES[theme].colours.washB]]];
+  const colours = Object.entries(COLOUR_THEMES).map(([id, { name, title, washA, washB }]) => [id, name, undefined, [title, washA, washB]]);
   return (
     <>
-      <Choices legend="Colour theme" name="colours" options={themes} value={style.colours ?? 'bluebell'} onPick={pick('colours')} />
+      <Choices legend="Theme" name="theme" options={themes} value={theme} onPick={(id) => onAction({ type: 'page/style', changes: themeStyle(id) })} />
+      {!THEMES[theme].isDark && <Choices legend="Colours" name="colours" options={[...own, ...colours]} value={style.colours ?? (own.length ? 'own' : 'bluebell')} onPick={pick('colours')} />}
       <Choices legend="Title lettering" name="title-font" options={Object.entries(TITLE_FONTS).map(inFont)} value={style.titleFont ?? 'letter'} onPick={pick('titleFont')} />
       <Choices legend="Writing" name="page-font" options={Object.entries(PAGE_FONTS).map(inFont)} value={style.pageFont ?? 'print'} onPick={pick('pageFont')} />
       <Choices legend="Paper pattern" name="paper" options={PAPERS} value={style.paper} onPick={pick('paper')} />
-      <Choices legend="Paper colour" name="paper-colour" options={PAPER_COLOURS.map(([id, name]) => [id, name, undefined, [id]])} value={style.paperColor} onPick={pick('paperColor')} />
+      <Choices legend="Paper colour" name="paper-colour" options={papersFor(theme).map(([id, name]) => [id, name, undefined, [id]])} value={lookOf(style)['--paper']} onPick={pick('paperColor')} />
     </>
   );
 }

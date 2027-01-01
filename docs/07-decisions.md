@@ -66,7 +66,7 @@ The owner asked for these on 1 January 2027, so they moved from step 6 of the ro
 - At least 60 stickers in groups, and 15 tapes
 - Photos with frames, paper scraps, paint, lines, handwritten words, speech bubbles and coloured notes
 
-Colour themes change the words, watercolour and torn paper together. The five full themes, such as Night sky, are still planned for step 6.
+Colour themes change the words, watercolour and torn paper together. Later the same day the owner found the covers and themes too alike, so ten full themes with their own covers replaced the five planned for step 6.
 
 ## Left to the builder
 

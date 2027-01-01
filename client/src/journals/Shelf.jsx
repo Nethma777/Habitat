@@ -36,7 +36,7 @@ export default function Shelf({ account, today }) {
           <Title key="form">{first ? 'Start your first journal' : 'A new journal'}</Title>
           <JournalForm
             action="Create journal"
-            journal={{ name: '', year: Number(today.slice(0, 4)), cover: 'bouquet', theme: 'bluebell' }}
+            journal={{ name: '', year: Number(today.slice(0, 4)), cover: 'bouquet', theme: 'bouquet' }}
             onSend={async (details) => go(`/journal/${(await api('POST', '/journals', details)).journal.id}`)}
           />
           {!first && <button type="button" className="link" onClick={() => setMaking(false)}>Back to your journals</button>}

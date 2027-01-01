@@ -47,7 +47,7 @@ Habitat is a responsive web app with a React front end, a Node.js and Express se
 | ID | Requirement | Story |
 |---|---|---|
 | FR-15 | Each page must offer dotted, lined, grid and plain paper in a choice of colours. | US-11 |
-| FR-16 | Release 1 must include five themes. A theme can apply to a journal, and a page can override it. | US-12 |
+| FR-16 | Release 1 must include ten themes, each with its own cover. A theme can apply to a journal, and a page can override it. | US-12 |
 | FR-17 | Members must be able to change title lettering, body lettering and colours on a page. Only combinations that meet NFR-08 are offered. | US-12 |
 | FR-18 | Sections must be addable, renameable, removable, reorderable, and full or half width. A page grows longer if its content does not fit. | US-13 |
 | FR-19 | Removing a section that holds writing must ask for confirmation. Removing a tracking section must not remove the tracked data. | US-13 |

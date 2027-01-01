@@ -1,5 +1,6 @@
-export const COVERS = ['bouquet', 'meadow', 'sky', 'berries', 'cosy', 'plain'];
-export const THEMES = ['bluebell', 'rose', 'forest', 'lavender', 'ocean', 'cocoa', 'berry', 'classic'];
+export const COVERS = ['bouquet', 'ribbon', 'berries', 'meadow', 'cosy', 'sky', 'library', 'retro', 'sea', 'plain'];
+// A theme goes by the name of its cover. The rest are colours for the bouquet theme, from older journals.
+export const THEMES = [...COVERS, 'bluebell', 'rose', 'forest', 'lavender', 'ocean', 'cocoa', 'berry', 'classic'];
 export const PAGE_TYPES = ['cover', 'month', 'habits', 'goals', 'blank'];
 
 const isText = (value, max) => typeof value === 'string' && value.length <= max;

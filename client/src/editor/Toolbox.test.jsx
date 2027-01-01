@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { themeStyle } from '../theme/looks.js';
 import Toolbox from './Toolbox.jsx';
 import { createStarterPage } from './page.js';
 
@@ -100,6 +101,13 @@ test('changes lettering and the colour theme', async () => {
   expect(last(onAction)).toEqual({ type: 'page/style', changes: { titleFont: 'chunky' } });
   await userEvent.click(screen.getByRole('radio', { name: 'Quick pen' }));
   expect(last(onAction)).toEqual({ type: 'page/style', changes: { pageFont: 'quick' } });
+});
+test('a theme changes paper, lettering and colours together', async () => {
+  const onAction = show();
+  await open('Look');
+  expect(screen.getByRole('radio', { name: 'Pastel bouquet' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: 'Night sky' }));
+  expect(last(onAction)).toEqual({ type: 'page/style', changes: themeStyle('sky') });
 });
 test('adds paper scraps, paint, lines and words', async () => {
   const onAction = show();

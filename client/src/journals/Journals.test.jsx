@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ART } from '../art/stickers.jsx';
+import { COVERS as SERVER_COVERS, THEMES as SERVER_THEMES } from '../../../server/src/journals/fields.js';
+import { SCENES } from '../art/scenes.jsx';
 import { createStarterPage } from '../editor/page.js';
 import { isPage } from '../editor/storage.js';
 import { toServer } from '../editor/usePageSave.js';
-import { COVERS } from './JournalCover.jsx';
 import Journals from './Journals.jsx';
+import { COLOUR_THEMES, THEMES } from '../theme/looks.js';
+import JournalCover from './JournalCover.jsx';
 import { PAGE_TYPES } from './templates.js';
 
 const J = { id: 3, name: 'My 2027', year: 2027, cover: 'bouquet', theme: 'forest', isArchived: false, pageCount: 3 };
@@ -40,9 +42,30 @@ const heading = (name) => screen.findByRole('heading', { name });
 beforeEach(() => server());
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); window.history.replaceState(null, '', '/'); });
 
-test('every cover picture exists and every new page is a valid page', () => {
-  for (const { art } of Object.values(COVERS)) for (const [id] of art) expect(ART).toHaveProperty(id);
-  for (const type of Object.values(PAGE_TYPES)) expect(isPage(type.create({ journal: J, title: 'June' }))).toBe(true);
+test('every theme has a cover, page art and valid new pages, and the server accepts it', () => {
+  expect(Object.keys(SCENES).sort()).toEqual(Object.keys(THEMES).sort());
+  expect([...SERVER_COVERS].sort()).toEqual(Object.keys(THEMES).sort());
+  expect([...SERVER_THEMES].sort()).toEqual([...Object.keys(THEMES), ...Object.keys(COLOUR_THEMES)].sort());
+  for (const theme of SERVER_THEMES) {
+    for (const type of Object.values(PAGE_TYPES)) {
+      const page = type.create({ journal: { ...J, theme }, title: 'June' });
+      expect(isPage(page)).toBe(true);
+      expect(new Set(page.decorations.map((d) => d.id)).size).toBe(page.decorations.length);
+    }
+  }
+  for (const [id, { Cover, Top, Bottom }] of Object.entries(SCENES)) {
+    const { container, unmount } = render(<><JournalCover journal={{ ...J, cover: id }} /><Cover /><Top />{Bottom && <Bottom />}</>);
+    expect(container.innerHTML, id).not.toMatch(/NaN|undefined/);
+    expect(container).toHaveTextContent('My 2027');
+    unmount();
+  }
+});
+
+test('a cover shows the year once, even when it is part of the name', () => {
+  const { rerender } = render(<JournalCover journal={J} />);
+  expect(screen.getAllByText(/2027/)).toHaveLength(1);
+  rerender(<JournalCover journal={{ ...J, name: 'Diary' }} />);
+  expect(screen.getByText('2027')).toBeVisible();
 });
 
 test('a new person makes their first journal and it opens', async () => {
@@ -50,11 +73,10 @@ test('a new person makes their first journal and it opens', async () => {
   open();
   expect(await heading('Start your first journal')).toBeVisible();
   await userEvent.type(screen.getByLabelText('Name'), 'My 2027');
-  await userEvent.click(screen.getByLabelText('Meadow'));
-  await userEvent.click(screen.getByLabelText('Forest'));
+  await userEvent.click(screen.getByLabelText('Wildflower meadow'));
   await userEvent.click(screen.getByRole('button', { name: 'Create journal' }));
   expect(await heading('My 2027')).toBeVisible();
-  expect(sent('POST /journals')).toEqual([{ name: 'My 2027', year: 2027, cover: 'meadow', theme: 'forest' }]);
+  expect(sent('POST /journals')).toEqual([{ name: 'My 2027', year: 2027, cover: 'meadow', theme: 'meadow' }]);
   expect(window.location.hash).toBe('#/journal/3');
 });
 
@@ -144,8 +166,9 @@ test('a journal can be changed, and asks before it is deleted', async () => {
   open('#/journal/3');
   await userEvent.click(await screen.findByRole('button', { name: 'Journal settings' }));
   await userEvent.click(screen.getByLabelText('Night sky'));
+  await userEvent.selectOptions(screen.getByLabelText('Pages inside'), 'Old library');
   await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(sent('PATCH /journals/3')).toEqual([{ name: 'My 2027', year: 2027, cover: 'sky', theme: 'forest' }]));
+  await waitFor(() => expect(sent('PATCH /journals/3')).toEqual([{ name: 'My 2027', year: 2027, cover: 'sky', theme: 'library' }]));
   await userEvent.click(await screen.findByRole('button', { name: 'Journal settings' }));
   await userEvent.click(screen.getByRole('button', { name: 'Delete journal' }));
   expect(screen.getByText(/all 3 of its pages/)).toBeVisible();
