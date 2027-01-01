@@ -1,0 +1,29 @@
+import express from 'express';
+import { accountRoutes } from './accounts/routes.js';
+import { createSessions } from './accounts/sessions.js';
+
+export function createApp({ pool, mailer, appUrl, secureCookies = false, limits }) {
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // never keep private answers in a browser cache
+    const from = req.get('Origin');
+    if (!['GET', 'HEAD'].includes(req.method) && from && from !== appUrl) {
+      return res.status(403).json({ error: 'This request came from another website.' });
+    }
+    next();
+  });
+  app.use(express.json({ limit: '20kb' }));
+
+  app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions: createSessions({ pool, secureCookies }) }));
+
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.status >= 400 && error.status < 500) return res.status(error.status).json({ error: 'That request could not be read.' });
+    console.error(error.stack); // what went wrong, never what the person typed
+    res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
+  });
+  return app;
+}
