@@ -2,6 +2,7 @@ import express from 'express';
 import { accountRoutes } from './accounts/routes.js';
 import { createSessions } from './accounts/sessions.js';
 import { journalRoutes } from './journals/routes.js';
+import { trackingRoutes } from './tracking/routes.js';
 
 export function createApp({ pool, mailer, appUrl, secureCookies = false, limits }) {
   const app = express();
@@ -22,6 +23,8 @@ export function createApp({ pool, mailer, appUrl, secureCookies = false, limits 
 
   app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions }));
   app.use('/api', journalRoutes({ pool }));
+  app.use(['/api/days', '/api/habits', '/api/moods', '/api/goals'], sessions.requireUser);
+  app.use('/api', trackingRoutes({ pool }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use((error, req, res, next) => {

@@ -11,7 +11,7 @@ const isList = (value, max, check) => Array.isArray(value) && value.length <= ma
 
 // Keeps only the known fields and collects a message for each wrong one.
 // With `all`, a missing field is wrong too. Without it, missing means "leave it as it is".
-function read(rules, body, all) {
+export function read(rules, body, all) {
   const value = {};
   const fields = {};
   for (const [key, [check, message]] of Object.entries(rules)) {

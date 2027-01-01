@@ -1,5 +1,8 @@
 import pg from 'pg';
 
+// Dates stay as 'YYYY-MM-DD' text. Turned into a moment in time, they could slip to the day before.
+pg.types.setTypeParser(pg.types.builtins.DATE, (text) => text);
+
 export const createPool = (connectionString) => new pg.Pool({ connectionString, max: 10 });
 
 // Runs several changes as one: either all of them happen or none do.
