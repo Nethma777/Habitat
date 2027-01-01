@@ -4,6 +4,7 @@ import { ART } from '../art/stickers.jsx';
 import DraftText from '../sections/DraftText.jsx';
 import { newId } from './newId.js';
 import { COLOUR_THEMES, PAGE_FONTS, PAPER_COLOURS, PAPERS, TITLE_FONTS } from '../theme/looks.js';
+import Icon from './icons.jsx';
 import { readPhoto } from './photos.js';
 import { createSection, PAGE_WIDTH } from './page.js';
 
@@ -92,7 +93,7 @@ function PhotoPicker({ onAction }) {
 // Each option: [id, label, style for the label, colours to show]
 function Choices({ legend, name, options, value, onPick }) {
   return (
-    <fieldset className="choices">
+    <fieldset className={`choices choices-${name}`}>
       <legend>{legend}</legend>
       {options.map(([id, label, style, colours]) => (
         <label key={id}>
@@ -102,6 +103,7 @@ function Choices({ legend, name, options, value, onPick }) {
               {colours.map((colour) => <span key={colour} className="swatch" style={{ background: colour }} />)}
             </span>
           )}
+          {name === 'paper' && <span className={`paper-sample paper-${id}`} aria-hidden="true" />}
           <span style={style}>{label}</span>
         </label>
       ))}
@@ -132,26 +134,30 @@ function SectionRow({ section, index, count, onAction }) {
   const remove = () => onAction({ type: 'section/remove', id });
   const question = `Remove ${title} and its ${loss}?`;
   const other = width === 'full' ? 'half' : 'full';
+  const act = (label, icon, onClick, disabled = false) => (
+    <button type="button" className="icon-button" aria-label={label} title={label} disabled={disabled} onClick={onClick}>
+      <Icon name={icon} />
+    </button>
+  );
   return (
     <li className="section-row">
-      <DraftText
-        wholeOnly
-        aria-label={`Name of ${title}`}
-        value={title}
-        onCommit={(text) => {
-          const next = text.trim();
-          if (!next) return title;
-          onAction({ type: 'section/update', id, changes: { title: next } });
-          return next;
-        }}
-      />
-      <div className="section-buttons">
-        <button type="button" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => onAction({ type: 'section/move', id, toIndex: index - 1 })}>Up</button>
-        <button type="button" aria-label={`Move ${title} down`} disabled={index === count - 1} onClick={() => onAction({ type: 'section/move', id, toIndex: index + 1 })}>Down</button>
-        <button type="button" aria-label={`Make ${title} ${other} width`} onClick={() => onAction({ type: 'section/update', id, changes: { width: other } })}>
-          {other === 'full' ? 'Full width' : 'Half width'}
-        </button>
-        <button type="button" aria-label={`Remove ${title}`} onClick={() => (loss ? setAsking(true) : remove())}>Remove</button>
+      <div className="section-line">
+        <Icon name={section.type} />
+        <DraftText
+          wholeOnly
+          aria-label={`Name of ${title}`}
+          value={title}
+          onCommit={(text) => {
+            const next = text.trim();
+            if (!next) return title;
+            onAction({ type: 'section/update', id, changes: { title: next } });
+            return next;
+          }}
+        />
+        {act(`Move ${title} up`, 'up', () => onAction({ type: 'section/move', id, toIndex: index - 1 }), index === 0)}
+        {act(`Move ${title} down`, 'down', () => onAction({ type: 'section/move', id, toIndex: index + 1 }), index === count - 1)}
+        {act(`Make ${title} ${other} width`, other === 'full' ? 'widen' : 'narrow', () => onAction({ type: 'section/update', id, changes: { width: other } }))}
+        {act(`Remove ${title}`, 'remove', () => (loss ? setAsking(true) : remove()))}
       </div>
       {asking && (
         <div role="dialog" aria-label={question} className="ask" onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
@@ -186,10 +192,13 @@ function Sections({ sections, onAction }) {
           <SectionRow key={section.id} section={section} index={index} count={sections.length} onAction={onAction} />
         ))}
       </ol>
-      <div className="button-pair">
-        <button type="button" onClick={() => add('writing')}>Add writing</button>
-        <button type="button" onClick={() => add('goals')}>Add goals</button>
-        <button type="button" onClick={() => add('habits')}>Add habits</button>
+      <div className="add-row">
+        {['writing', 'goals', 'habits'].map((type) => (
+          <button type="button" key={type} aria-label={`Add ${type}`} onClick={() => add(type)}>
+            <Icon name="plus" />
+            {type}
+          </button>
+        ))}
       </div>
     </>
   );
@@ -200,13 +209,16 @@ const TABS = ['Stickers', 'Tape', 'Photos', 'Notes', 'Extras', 'Look', 'Sections
 export default function Toolbox({ page, onAction }) {
   const [tab, setTab] = useState(TABS[0]);
   return (
-    <aside className="panel toolbox" aria-label="Decorating tools">
+    <aside className="toolbox" aria-label="Decorating tools">
       <div className="tool-tabs">
         {TABS.map((name) => (
-          <button type="button" key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>
+          <button type="button" key={name} className={`tab-${name.toLowerCase()}`} aria-pressed={tab === name} onClick={() => setTab(name)}>
+            <Icon name={name.toLowerCase()} />
+            {name}
+          </button>
         ))}
       </div>
-      <div className="tool-body">
+      <div className="tool-body" key={tab}>
         {tab === 'Stickers' && <ArtButtons kind="sticker" onAction={onAction} />}
         {tab === 'Tape' && <ArtButtons kind="tape" onAction={onAction} />}
         {tab === 'Photos' && <PhotoPicker onAction={onAction} />}

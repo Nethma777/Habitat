@@ -2,6 +2,7 @@ import { FRAMES, NOTES } from '../art/notes.js';
 import DraftText from '../sections/DraftText.jsx';
 import { nameOf } from './DecorationLayer.jsx';
 import { setWidth } from './geometry.js';
+import Icon from './icons.jsx';
 import { newId } from './newId.js';
 
 function NumberField({ label, unit, value, onNumber }) {
@@ -59,6 +60,7 @@ export default function Inspector({ decoration, onAction }) {
       {kind === 'photo' && asset !== 'polaroid' && content.text && <p className="small">The caption shows in the Instant photo frame.</p>}
       {kind === 'photo' && <Choice label="Frame" value={asset} options={Object.entries(FRAMES)} onPick={(next) => update({ asset: next })} />}
       {kind === 'note' && <Choice label="Style" value={asset} options={Object.entries(NOTES).map(([key, { name }]) => [key, name])} onPick={(next) => update({ asset: next })} />}
+      <div className="number-pair">
       <NumberField
         label="Width"
         value={decoration.width}
@@ -78,11 +80,25 @@ export default function Inspector({ decoration, onAction }) {
           return angle;
         }}
       />
-      <div className="button-pair">
-        <button type="button" onClick={() => onAction({ type: 'decoration/order', id, direction: 'forward' })}>Bring forward</button>
-        <button type="button" onClick={() => onAction({ type: 'decoration/order', id, direction: 'back' })}>Send back</button>
-        <button type="button" onClick={() => onAction({ type: 'decoration/copy', id, newId: newId() })}>Copy</button>
-        <button type="button" onClick={() => onAction({ type: 'decoration/remove', id })}>Delete</button>
+      </div>
+      <div className="action-row">
+        {[
+          ['Bring forward', 'Forward', 'forward', { type: 'decoration/order', id, direction: 'forward' }],
+          ['Send back', 'Back', 'back', { type: 'decoration/order', id, direction: 'back' }],
+          ['Copy', 'Copy', 'copy', { type: 'decoration/copy', id }],
+          ['Delete', 'Delete', 'remove', { type: 'decoration/remove', id }],
+        ].map(([name, short, icon, action]) => (
+          <button
+            type="button"
+            key={name}
+            aria-label={name}
+            title={name}
+            onClick={() => onAction(action.type === 'decoration/copy' ? { ...action, newId: newId() } : action)}
+          >
+            <Icon name={icon} />
+            {short}
+          </button>
+        ))}
       </div>
     </section>
   );
