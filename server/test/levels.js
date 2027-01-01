@@ -1,0 +1,27 @@
+// Rule C-2 as examples. The server and the app both test against this list, so they can't drift apart.
+// Each case is: type, direction, target, value, previous value, level.
+export const LEVELS = [
+  ['check', null, null, null, null, 0],
+  ['check', null, null, 0, null, 0],
+  ['check', null, null, 1, null, 3],
+  ['amount', 'up', 8, null, null, 0],
+  ['amount', 'up', 8, 0, null, 0],
+  ['amount', 'up', 8, 3, null, 1],
+  ['amount', 'up', 8, 4, null, 2],
+  ['amount', 'up', 8, 7, null, 2],
+  ['amount', 'up', 8, 8, null, 3],
+  ['amount', 'down', 100, null, null, 0],
+  ['amount', 'down', 100, 126, null, 1],
+  ['amount', 'down', 100, 125, null, 2],
+  ['amount', 'down', 100, 100, null, 3],
+  ['amount', 'down', 0, 0, null, 3],
+  ['amount', 'down', 0, 1, null, 1],
+  ['amount', 'up', null, 5, null, 2],
+  ['amount', 'up', null, 5, 4, 3],
+  ['amount', 'up', null, 5, 5, 2],
+  ['amount', 'up', null, 5, 6, 1],
+  ['amount', 'up', null, 0, 0, 0],
+  ['amount', 'down', null, 5, 6, 3],
+  ['amount', 'down', null, 5, 4, 1],
+  ['amount', 'down', null, 0, 0, 2],
+];

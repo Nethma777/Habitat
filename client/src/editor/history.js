@@ -1,0 +1,26 @@
+const LIMIT = 100;
+
+export const createHistory = (page) => ({ past: [], present: page, future: [] });
+
+export function commit(history, page) {
+  if (page === history.present) return history;
+  return { past: [...history.past, history.present].slice(-LIMIT), present: page, future: [] };
+}
+
+export function undo(history) {
+  if (!history.past.length) return history;
+  return {
+    past: history.past.slice(0, -1),
+    present: history.past.at(-1),
+    future: [history.present, ...history.future],
+  };
+}
+
+export function redo(history) {
+  if (!history.future.length) return history;
+  return {
+    past: [...history.past, history.present],
+    present: history.future[0],
+    future: history.future.slice(1),
+  };
+}
