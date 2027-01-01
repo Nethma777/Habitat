@@ -1,6 +1,7 @@
 import express from 'express';
 import { accountRoutes } from './accounts/routes.js';
 import { createSessions } from './accounts/sessions.js';
+import { journalRoutes } from './journals/routes.js';
 
 export function createApp({ pool, mailer, appUrl, secureCookies = false, limits }) {
   const app = express();
@@ -14,13 +15,18 @@ export function createApp({ pool, mailer, appUrl, secureCookies = false, limits 
     }
     next();
   });
+  const sessions = createSessions({ pool, secureCookies });
+  // Pages can hold photos, so they may be large, but only for someone who is logged in.
+  app.use(['/api/journals', '/api/pages'], sessions.requireUser, express.json({ limit: '12mb' }));
   app.use(express.json({ limit: '20kb' }));
 
-  app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions: createSessions({ pool, secureCookies }) }));
+  app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions }));
+  app.use('/api', journalRoutes({ pool }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
+    if (error.status === 413) return res.status(413).json({ error: 'This page is too big to save. Try removing a photo.' });
     if (error.status >= 400 && error.status < 500) return res.status(error.status).json({ error: 'That request could not be read.' });
     console.error(error.stack); // what went wrong, never what the person typed
     res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });

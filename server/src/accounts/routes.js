@@ -5,6 +5,7 @@ import { createLimits } from './limits.js';
 import { hashPassword, hashSecret, newSecret, passwordMatches } from './secrets.js';
 
 const publicUser = (row) => ({
+  id: row.id,
   name: row.name,
   email: row.email,
   emailConfirmed: row.email_confirmed_at !== null,

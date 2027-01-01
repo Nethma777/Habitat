@@ -11,6 +11,7 @@ test('signing up creates the account and logs the person in', async () => {
   const made = await b.post('/api/signup').send(me);
   expect(made.status).toBe(201);
   expect(made.body.user).toEqual({
+    id: expect.any(Number),
     name: 'Maya', email: me.email, emailConfirmed: false, timeZone: 'UTC', weekStart: 'monday', textSize: 'normal', reducedMotion: false,
   });
   expect((await b.get('/api/me')).body.user.email).toBe(me.email);
