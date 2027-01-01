@@ -1,12 +1,12 @@
 import { sceneOf } from '../art/scenes.jsx';
-import { lookOf } from '../theme/looks.js';
+import { lookOf, paperClass } from '../theme/looks.js';
 import Section from '../sections/Section.jsx';
 
 // One easy column for a phone. Placed decorations are only in Page view.
-export default function DailyView({ page, tracking, goalMonth, today, onToggle, onSectionChange }) {
+export default function DailyView({ page, tracking, goalMonth, calendar, today, onToggle, onSectionChange }) {
   const { Top } = sceneOf(page.style.theme);
   return (
-    <article className={`daily paper-${page.style.paper}`} style={lookOf(page.style)}>
+    <article className={`daily ${paperClass(page.style)}`} style={lookOf(page.style)}>
       <Top />
       <h1 className="page-title">{page.title}</h1>
       {page.sections.map((section) => (
@@ -15,6 +15,7 @@ export default function DailyView({ page, tracking, goalMonth, today, onToggle, 
           section={section}
           tracking={tracking}
           goalMonth={goalMonth}
+          calendar={calendar}
           today={today}
           days={7}
           ahead={0}

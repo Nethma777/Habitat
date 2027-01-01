@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { addDays, levelOf, periodOf, todayIn } from '../src/tracking/rules.js';
 import { person, setup } from './helpers.js';
+import { LEVELS } from './levels.js';
 
 const { pool, browser } = setup();
 afterAll(() => pool.end());
@@ -32,29 +33,19 @@ test('weeks, months and years start and end on the right days', () => {
   expect(periodOf('month', '2028-02-10', 'monday')).toEqual(['2028-02-01', '2028-02-29']);
   expect(periodOf('year', '2027-06-04', 'monday')).toEqual(['2027-01-01', '2027-12-31']);
 });
-test('rule C-2: colour levels', () => {
-  const tick = { type: 'check' };
-  const up = (target) => ({ type: 'amount', direction: 'up', target });
-  const down = (target) => ({ type: 'amount', direction: 'down', target });
-  const cases = [
-    [tick, undefined, null, 0], [tick, 0, null, 0], [tick, 1, null, 3],
-    [up(8), 0, null, 0], [up(8), 3, null, 1], [up(8), 4, null, 2], [up(8), 7, null, 2], [up(8), 8, null, 3],
-    [down(100), undefined, null, 0], [down(100), 126, null, 1], [down(100), 125, null, 2], [down(100), 100, null, 3], [down(0), 0, null, 3], [down(0), 1, null, 1],
-    [up(null), 5, null, 2], [up(null), 5, 4, 3], [up(null), 5, 5, 2], [up(null), 5, 6, 1], [up(null), 0, 0, 0],
-    [down(null), 5, 6, 3], [down(null), 5, 4, 1], [down(null), 0, 0, 2],
-  ];
-  for (const [habit, value, previous, level] of cases) expect(levelOf(habit, value, previous), JSON.stringify([habit, value, previous])).toBe(level);
+test.each(LEVELS)('rule C-2: %s, %s, target %s: %s after %s is level %s', (type, direction, target, value, previous, level) => {
+  expect(levelOf({ type, direction, target }, value, previous)).toBe(level);
 });
 
 test('a habit can be made, changed, hidden and deleted', async () => {
   const b = await member();
   const made = await b.post('/api/habits').send(WATER);
   expect(made.status).toBe(201);
-  expect(made.body.habit).toEqual({ id: expect.any(Number), ...WATER, startDate: today, isArchived: false, previous: null });
+  expect(made.body.habit).toEqual({ id: expect.any(Number), ...WATER, startDate: today, archivedOn: null, isArchived: false, previous: null });
   const habit = made.body.habit;
   await log(b, habit, ago(1), 6);
   const changed = await b.patch(`/api/habits/${habit.id}`).send({ name: 'Drink water', target: null, isArchived: true });
-  expect(changed.body.habit).toMatchObject({ name: 'Drink water', target: null, isArchived: true, unit: 'glasses' });
+  expect(changed.body.habit).toMatchObject({ name: 'Drink water', target: null, isArchived: true, archivedOn: today, unit: 'glasses' });
   expect((await days(b)).entries[habit.id]).toEqual({ [ago(1)]: { value: 6, note: '' } });
   expect((await b.patch(`/api/habits/${habit.id}`).send({ isArchived: false })).body.habit).toMatchObject({ isArchived: false, target: null });
   expect((await b.delete(`/api/habits/${habit.id}`)).status).toBe(204);
@@ -192,4 +183,14 @@ test('odd dates and addresses are refused, not a crash', async () => {
   const b = await member();
   for (const query of ['', '?from=x&to=y', `?from=${today}&to=${ago(1)}`, `?from=${ago(500)}&to=${today}`]) expect((await b.get(`/api/days${query}`)).status).toBe(400);
   expect((await b.patch('/api/habits/99999999999').send({})).status).toBe(404);
+});
+
+test('the last recap offer is remembered with the account', async () => {
+  const b = await member();
+  const { user } = (await b.get('/api/me')).body;
+  expect(user.recapsSeen).toMatch(/^20\d\d-\d\d-\d\d$/); // joining counts as the start
+  expect((await b.patch('/api/me').send({ recapsSeen: today })).body.user.recapsSeen).toBe(today);
+  expect((await b.patch('/api/me').send({ recapsSeen: '2027-02-30' })).status).toBe(400);
+  expect((await b.patch('/api/me').send({ recapsSeen: null })).status).toBe(400);
+  expect((await b.patch('/api/me').send({ name: 'May' })).body.user.recapsSeen).toBe(today);
 });

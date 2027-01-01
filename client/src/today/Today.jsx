@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api } from '../accounts/api.js';
-import { sceneOf } from '../art/scenes.jsx';
 import { toServer } from '../editor/usePageSave.js';
 import { Bar, Title, Waiting } from '../journals/Parts.jsx';
 import { PAGE_TYPES } from '../journals/templates.js';
 import { useLoad } from '../journals/useLoad.js';
 import { go } from '../journals/useRoute.js';
-import { lookOf, themeStyle } from '../theme/looks.js';
+import RecapOffer from '../progress/RecapOffer.jsx';
 import { addDays, formatDay, formatLongDay } from '../tracking/tracking.js';
 import Goals from './Goals.jsx';
 import HabitDay from './HabitDay.jsx';
 import HabitForm, { NEW_HABIT, READY_MADE } from './HabitForm.jsx';
 import Mood from './Mood.jsx';
+import Sheet from './Sheet.jsx';
 
 export function SaveStatus({ tracking: { status, problem, clearProblem } }) {
   return (
@@ -67,7 +67,7 @@ export function ReadyMade({ onPick, without = [] }) {
   );
 }
 
-export default function Today({ day, today, tracking, account }) {
+export default function Today({ day, today, tracking, account, recaps }) {
   const { data, problem: listProblem, reload } = useLoad('/journals');
   const [problem, setProblem] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -79,8 +79,6 @@ export default function Today({ day, today, tracking, account }) {
     return <Waiting account={account} problem={tracking.loadProblem ?? listProblem} onRetry={() => { tracking.reload(); reload(); }} />;
   }
   const journals = data.journals.filter((journal) => !journal.isArchived);
-  const style = themeStyle(journals[0]?.theme ?? 'bouquet'); // Today wears the look of the newest journal
-  const { Top, Bottom } = sceneOf(style.theme);
   const write = async () => {
     if (busy) return;
     setBusy(true);
@@ -96,34 +94,31 @@ export default function Today({ day, today, tracking, account }) {
     <>
       <Bar account={account} at="today" status={tracking.status} />
       <SaveStatus tracking={tracking} />
-      <main className="today">
-        <div className={`today-sheet paper-${style.paper}${Bottom ? ' has-foot' : ''} scene-${style.theme}`} style={lookOf(style)}>
-          <Top />
-          {Bottom && <Bottom />}
-          <nav className="day-turn" aria-label="Days">
-            <a href={`#/day/${addDays(day, -1)}`}>← Day before</a>
-            {!isToday && <a href={addDays(day, 1) === today ? '#/' : `#/day/${addDays(day, 1)}`}>Day after →</a>}
-            {!isToday && <a href="#/">Today</a>}
-          </nav>
-          <Title key={day}>{formatLongDay(day)}</Title>
-          <div className="today-grid">
-            <div>
-              <Mood key={`mood ${day}`} day={day} isToday={isToday} tracking={tracking} />
-              <Habits day={day} tracking={tracking} />
-            </div>
-            <div>
-              <Goals day={day} tracking={tracking} />
-              <section className="today-part" aria-labelledby="write-title">
-                <h2 id="write-title">Write</h2>
-                {problem && <p className="form-error" role="alert">{problem}</p>}
-                {journals.length ? (
-                  <button type="button" className="add-button" aria-disabled={busy} onClick={write}>{isToday ? 'Write about today' : 'Write about this day'}</button>
-                ) : <a className="add-button" href="#/journals">Make your first journal</a>}
-              </section>
-            </div>
+      <Sheet journals={data.journals}>
+        <nav className="day-turn" aria-label="Days">
+          <a href={`#/day/${addDays(day, -1)}`}>← Day before</a>
+          {!isToday && <a href={addDays(day, 1) === today ? '#/' : `#/day/${addDays(day, 1)}`}>Day after →</a>}
+          {!isToday && <a href="#/">Today</a>}
+        </nav>
+        <Title key={day}>{formatLongDay(day)}</Title>
+        {isToday && recaps && <RecapOffer today={today} seen={recaps.seen} tracking={tracking} onSeen={recaps.onSeen} />}
+        <div className="today-grid">
+          <div>
+            <Mood key={`mood ${day}`} day={day} isToday={isToday} tracking={tracking} />
+            <Habits day={day} tracking={tracking} />
+          </div>
+          <div>
+            <Goals day={day} tracking={tracking} />
+            <section className="today-part" aria-labelledby="write-title">
+              <h2 id="write-title">Write</h2>
+              {problem && <p className="form-error" role="alert">{problem}</p>}
+              {journals.length ? (
+                <button type="button" className="add-button" aria-disabled={busy} onClick={write}>{isToday ? 'Write about today' : 'Write about this day'}</button>
+              ) : <a className="add-button" href="#/journals">Make your first journal</a>}
+            </section>
           </div>
         </div>
-      </main>
+      </Sheet>
     </>
   );
 }

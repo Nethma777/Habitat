@@ -41,7 +41,9 @@ One colour from light to strong, so the better days are clear at a glance.
 |---|---|---|---|
 | `#F0EFF5` | `#CFDCF3` | `#93AEE0` | `#5A74BB` |
 
-Each square also has a thin outline, and opening a day shows its details in words. Future days are an empty outline. Moods each use a colour and a small face.
+Blue is for all habits together. One habit alone uses its own colour in the same four steps, and on dark paper the best days are the brightest. Days are leaf shapes, like the petals. In a month, one to three dots repeat the level without colour.
+
+Each day also has a thin outline, and opening a day shows its details in words. Future days are an empty outline. Moods each use a colour and a small face.
 
 ## Lettering
 
@@ -107,7 +109,7 @@ Words reach at least 4.5:1 on every paper a theme offers, and a test checks this
 └──────────────────────┘   └──────────────────────┘
 ```
 
-Today wears the theme of the newest journal, including its artwork at the top and bottom. Its links stay at the top of the screen on phones too; Progress joins them in step 5.
+Today wears the theme of the newest journal, including its artwork at the top and bottom. Its links stay at the top of the screen on phones too; the places are Today, Journals and Progress.
 
 On a wide laptop, reading mode shows two pages side by side like an open book.
 

@@ -31,5 +31,5 @@ export default function PageScreen({ id, userId, today, tracking, account }) {
   // On a month page, the goals are that month's goals, the same ones Today shows.
   const { type, year, month } = data.page;
   const goalMonth = type === 'month' && month ? monthOf(year, month) : null;
-  return <App key={id} tracking={tracking} goalMonth={goalMonth} userId={userId} saved={saved} today={today} account={account} nav={<PageNav journalId={data.page.journalId} pageId={id} />} />;
+  return <App key={id} tracking={tracking} goalMonth={goalMonth} calendar={{ year, month }} userId={userId} saved={saved} today={today} account={account} nav={<PageNav journalId={data.page.journalId} pageId={id} />} />;
 }

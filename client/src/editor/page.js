@@ -5,6 +5,7 @@ const NEW_SECTIONS = {
   habits: () => ({ title: 'Habits', width: 'full', content: { habitIds: [] } }),
   goals: () => ({ title: 'Goals', width: 'half', content: { items: [] } }),
   writing: () => ({ title: 'Notes', width: 'half', content: { text: '' } }),
+  heatmap: () => ({ title: 'My days', width: 'full', content: { period: 'month', show: 'all' } }),
 };
 export const createSection = (type, id) => ({ id, type, ...NEW_SECTIONS[type]() });
 

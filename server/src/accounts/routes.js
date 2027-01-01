@@ -13,6 +13,7 @@ const publicUser = (row) => ({
   weekStart: row.week_start,
   textSize: row.text_size,
   reducedMotion: row.reduced_motion,
+  recapsSeen: row.recaps_seen,
 });
 
 const MAX_LINKS_PER_HOUR = 3;
@@ -101,9 +102,9 @@ export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
     if (Object.keys(fields).length) return checkFields(res, fields);
     const { rows } = await pool.query(
       `UPDATE users SET name = COALESCE($2, name), time_zone = COALESCE($3, time_zone), week_start = COALESCE($4, week_start),
-         text_size = COALESCE($5, text_size), reduced_motion = COALESCE($6, reduced_motion)
+         text_size = COALESCE($5, text_size), reduced_motion = COALESCE($6, reduced_motion), recaps_seen = COALESCE($7, recaps_seen)
        WHERE id = $1 RETURNING *`,
-      [req.user.id, value.name, value.timeZone, value.weekStart, value.textSize, value.reducedMotion],
+      [req.user.id, value.name, value.timeZone, value.weekStart, value.textSize, value.reducedMotion, value.recapsSeen],
     );
     res.json({ user: publicUser(rows[0]) });
   });

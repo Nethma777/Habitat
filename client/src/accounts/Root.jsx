@@ -131,6 +131,9 @@ export default function Root() {
           key={user.id}
           userId={user.id}
           timeZone={user.timeZone}
+          weekStart={user.weekStart}
+          recapsSeen={user.recapsSeen}
+          onUser={setUser}
           account={
             <button type="button" className="account-button" aria-label="Account" title="Account" onClick={() => setAccountOpen(true)}>
               {[...user.name][0].toUpperCase()}

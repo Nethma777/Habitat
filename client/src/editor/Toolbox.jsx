@@ -131,7 +131,7 @@ function Look({ style, onAction }) {
   );
 }
 
-function SectionRow({ section, index, count, onAction }) {
+function SectionRow({ section, habits, index, count, onAction }) {
   const [asking, setAsking] = useState(false);
   const { id, title, width } = section;
   const loss = lossOf(section);
@@ -163,6 +163,7 @@ function SectionRow({ section, index, count, onAction }) {
         {act(`Make ${title} ${other} width`, other === 'full' ? 'widen' : 'narrow', () => onAction({ type: 'section/update', id, changes: { width: other } }))}
         {act(`Remove ${title}`, 'remove', () => (loss ? setAsking(true) : remove()))}
       </div>
+      {section.type === 'heatmap' && <MapChoices section={section} habits={habits} onAction={onAction} />}
       {asking && (
         <div role="dialog" aria-label={question} className="ask" onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
           <p>{question}</p>
@@ -187,20 +188,40 @@ function CrowdButton({ onAction }) {
   return <button type="button" onClick={crowd}>Add 100 decorations</button>;
 }
 
-function Sections({ sections, onAction }) {
+// What a heat map shows, and for how long.
+function MapChoices({ section: { id, title, content }, habits, onAction }) {
+  const change = (key) => (event) => onAction({ type: 'section/update', id, changes: { content: { ...content, [key]: event.target.value } } });
+  const isKnown = ['all', 'mood'].includes(content.show) || habits.some((habit) => String(habit.id) === content.show);
+  return (
+    <div className="map-choices">
+      <select aria-label={`${title} shows`} value={isKnown ? content.show : 'all'} onChange={change('show')}>
+        <option value="all">All habits</option>
+        <option value="mood">Mood</option>
+        {habits.map((habit) => <option key={habit.id} value={habit.id}>{habit.name}</option>)}
+      </select>
+      <select aria-label={`${title} covers`} value={content.period} onChange={change('period')}>
+        <option value="month">A month</option>
+        <option value="year">A year</option>
+      </select>
+    </div>
+  );
+}
+
+const SECTION_NAMES = { writing: 'writing', goals: 'goals', habits: 'habits', heatmap: 'heat map' };
+function Sections({ sections, habits, onAction }) {
   const add = (type) => onAction({ type: 'section/add', section: createSection(type, newId()) });
   return (
     <>
       <ol className="section-list">
         {sections.map((section, index) => (
-          <SectionRow key={section.id} section={section} index={index} count={sections.length} onAction={onAction} />
+          <SectionRow key={section.id} section={section} index={index} count={sections.length} habits={habits} onAction={onAction} />
         ))}
       </ol>
       <div className="add-row">
-        {['writing', 'goals', 'habits'].map((type) => (
-          <button type="button" key={type} aria-label={`Add ${type}`} onClick={() => add(type)}>
+        {Object.entries(SECTION_NAMES).map(([type, name]) => (
+          <button type="button" key={type} aria-label={`Add ${name}`} onClick={() => add(type)}>
             <Icon name="plus" />
-            {type}
+            {name}
           </button>
         ))}
       </div>
@@ -210,7 +231,7 @@ function Sections({ sections, onAction }) {
 
 const TABS = ['Stickers', 'Tape', 'Photos', 'Notes', 'Extras', 'Look', 'Sections'];
 
-export default function Toolbox({ page, onAction }) {
+export default function Toolbox({ page, habits = [], onAction }) {
   const [tab, setTab] = useState(TABS[0]);
   return (
     <aside className="toolbox" aria-label="Decorating tools">
@@ -229,7 +250,7 @@ export default function Toolbox({ page, onAction }) {
         {tab === 'Notes' && <NoteButtons onAction={onAction} />}
         {tab === 'Extras' && <ArtButtons kind="piece" onAction={onAction} />}
         {tab === 'Look' && <Look style={page.style} onAction={onAction} />}
-        {tab === 'Sections' && <Sections sections={page.sections} onAction={onAction} />}
+        {tab === 'Sections' && <Sections sections={page.sections} habits={habits} onAction={onAction} />}
         {import.meta.env.DEV && tab === 'Stickers' && <CrowdButton onAction={onAction} />}
       </div>
     </aside>

@@ -83,6 +83,9 @@ const pick = (list, id) => (Object.hasOwn(list, id ?? '') ? list[id] : Object.va
 // Lines, boxes and hints for writing on dark paper.
 const DARK = { '--edge': '#a9abd8', '--dots': '#5a609a', '--rule': '#3f467c', '--field': '#ffffff1a', '--hover': '#ffffff12', '--note-ink': '#474767', '--hint': '#bfc1e2' };
 
+// The paper pattern, and whether the paper is dark.
+export const paperClass = (style) => `paper-${style.paper}${themeOf(style.theme).isDark ? ' is-dark-paper' : ''}`;
+
 // Turns a page's saved choices into CSS values. Missing or unknown choices use the first of each list,
 // so pages saved before a choice existed still open.
 export function lookOf(style) {

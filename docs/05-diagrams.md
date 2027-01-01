@@ -85,7 +85,8 @@ flowchart TD
     PG --> DE[Decorate]
     DE --> PG
     PR --> HM[Week, month, year]
-    PR --> RC[Recaps]
+    T --> RC[Recap of a finished period]
+    PR --> RC
     ST --> PI[PIN]
     ST --> EX[Export or delete]
 ```
@@ -151,6 +152,7 @@ erDiagram
         text week_start
         text text_size
         boolean reduced_motion
+        date recaps_seen
         timestamp created_at
     }
     SESSIONS {
@@ -266,6 +268,7 @@ erDiagram
 - `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages.
 - `carried_from` is the older goal this one was copied from. A goal can be brought along only once.
 - `completed_at` is only for goals ticked by hand. Linked goals are calculated.
+- `recaps_seen` on users is the day up to which finished periods were already offered.
 - `LETTERS`, `IMPORTANT_DATES` and `SAVED_DESIGNS` arrive with Release 2.
 - Lists, books, money lines and similar page information live in the page's sections, because nothing outside that page counts them.
 - A section that shows tracked data stores only which habits, goals or dates to show.

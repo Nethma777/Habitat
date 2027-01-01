@@ -46,6 +46,26 @@ export const PAGE_TYPES = {
       ]);
     },
   },
+  progress: {
+    name: 'My days',
+    about: 'A month in colours',
+    create: ({ journal, title }) => {
+      const [, , small, second] = stickersFor(journal);
+      return page(journal, title, [section('heatmap', 'map', { title: 'How my days went' }), section('writing', 'notes', { title: 'What I noticed', width: 'full' })], [
+        put(second, 620, 70, 1, 8), put(small, 545, 140, 0.7, -10),
+      ]);
+    },
+  },
+  year: {
+    name: 'Year in colours',
+    about: 'Every day of the year',
+    create: ({ journal, title }) => {
+      const [side, , small] = stickersFor(journal);
+      return page(journal, title, [
+        section('heatmap', 'habits', { title: 'Habits', content: { period: 'year', show: 'all' } }), section('heatmap', 'mood', { title: 'Mood', content: { period: 'year', show: 'mood' } }),
+      ], [put(side, 640, 50, 0.9, 14), put(small, 560, 130, 0.7, -10)]);
+    },
+  },
   blank: {
     name: 'Notes',
     about: 'Room to write',
@@ -65,4 +85,4 @@ export const PAGE_TYPES = {
 };
 
 export const titleFor = (type, month, journal) =>
-  ({ cover: journal.name, month: month ? MONTHS[month - 1] : 'This month', blank: 'New page' })[type] ?? PAGE_TYPES[type].name;
+  ({ cover: journal.name, month: month ? MONTHS[month - 1] : 'This month', progress: month ? `My ${MONTHS[month - 1]}` : 'My days', year: String(journal.year), blank: 'New page' })[type] ?? PAGE_TYPES[type].name;

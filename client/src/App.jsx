@@ -21,7 +21,7 @@ const isTextField = (element) => element.matches?.('textarea, input:not([type=ch
 
 // `saved` is the page as the server has it: its id, version and page.
 // `goalMonth` has the first and last day of a month page, whose goals come from `tracking`.
-export default function App({ userId, saved, today: fixedToday, tracking, goalMonth = null, account, nav }) {
+export default function App({ userId, saved, today: fixedToday, tracking, goalMonth = null, calendar = null, account, nav }) {
   const today = useToday(fixedToday);
   const [start] = useState(() => startFrom(userId, saved));
   const [history, setHistory] = useState(() => createHistory(start.page));
@@ -94,11 +94,12 @@ export default function App({ userId, saved, today: fixedToday, tracking, goalMo
     tracking,
     today,
     goalMonth,
+    calendar, // the year and month of this page, for heat maps
     // A tick changes here. A number needs a place to type it, so its day opens.
     onToggle: (habit, date) => (habit.type === 'amount' ? go(`/day/${date}`) : tracking.tick(habit, date)),
     onSectionChange: (id, changes) => act({ type: 'section/update', id, changes }),
   };
-  const toolbox = <Toolbox page={page} onAction={act} />;
+  const toolbox = <Toolbox page={page} habits={tracking.habits} onAction={act} />;
   const inspector = selected && <Inspector decoration={selected} onAction={act} />;
 
   return (
@@ -135,7 +136,7 @@ export default function App({ userId, saved, today: fixedToday, tracking, goalMo
       )}
 
       {isPhone && (
-        <div className="view-bar">
+        <section className="view-bar" aria-label="Page view">
           <fieldset className="view-switch">
             <legend className="sr-only">View</legend>
             {[['daily', 'Daily'], ['page', 'Page']].map(([id, label]) => (
@@ -160,7 +161,7 @@ export default function App({ userId, saved, today: fixedToday, tracking, goalMo
               <button type="button" aria-label="Zoom in" disabled={zoom >= ZOOM.max} onClick={() => setZoom(zoom + ZOOM.step)}>+</button>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       <main className="desk">

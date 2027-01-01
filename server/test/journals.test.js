@@ -206,3 +206,18 @@ test('odd addresses are not found, not a crash', async () => {
     expect((await b.get(`/api/pages/${id}`)).status).toBe(404);
   }
 });
+
+test('a page can hold a heat map of a month or a year', async () => {
+  const b = await member();
+  const { id } = await makeJournal(b);
+  const withMap = (map) => ({ type: 'year', title: 'My year', month: null, content: { ...content(), sections: [{ id: 'm', type: 'heatmap', title: 'My year', width: 'full', content: map }] } });
+  for (const map of [{ period: 'year', show: 'all' }, { period: 'month', show: 'mood' }, { period: 'month', show: '12' }]) {
+    const made = await b.post(`/api/journals/${id}/pages`).send(withMap(map));
+    expect(made.status).toBe(201);
+    expect(made.body.page.content.sections[0].content).toEqual(map);
+  }
+  for (const map of [{ period: 'day', show: 'all' }, { period: 'year' }, { period: 'year', show: 12 }, { period: 'year', show: 'x'.repeat(61) }]) {
+    expect((await b.post(`/api/journals/${id}/pages`).send(withMap(map))).status).toBe(400);
+  }
+  expect((await b.post(`/api/journals/${id}/pages`).send({ ...withMap({ period: 'month', show: 'all' }), type: 'progress' })).status).toBe(201);
+});

@@ -37,6 +37,7 @@ const SETTINGS = {
   weekStart: (value) => (['monday', 'sunday'].includes(value) ? null : 'Choose Monday or Sunday.'),
   textSize: (value) => (['normal', 'large', 'larger'].includes(value) ? null : 'Choose a text size from the list.'),
   reducedMotion: (value) => (typeof value === 'boolean' ? null : 'Choose on or off.'),
+  recapsSeen: (value) => (typeof value === 'string' && isDate(value) ? null : 'That day does not exist.'),
 };
 
 export function readSettings(body) {

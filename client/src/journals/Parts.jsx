@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const PLACES = [['today', '#/', 'Today'], ['journals', '#/journals', 'Journals']];
+const PLACES = [['today', '#/', 'Today'], ['journals', '#/journals', 'Journals'], ['progress', '#/progress', 'Progress']];
 export function Bar({ account, at, status }) {
   return (
     <header className="bar">

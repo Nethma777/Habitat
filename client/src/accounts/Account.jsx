@@ -46,7 +46,7 @@ export default function Account({ user, onUser, onClose }) {
             <Field label="Name" name="name" autoComplete="name" defaultValue={user.name} problem={problems.name} />
             <Choose label="Time zone" name="timeZone" hint="This decides when a new day starts." value={user.timeZone}
               options={[...new Set([user.timeZone, ...ZONES])].map((zone) => [zone, zone.replaceAll('_', ' ')])} />
-            <Choose label="First day of the week" name="weekStart" hint="Used for new week goals." value={user.weekStart} options={[['monday', 'Monday'], ['sunday', 'Sunday']]} />
+            <Choose label="First day of the week" name="weekStart" hint="Used for weeks, calendars and new week goals." value={user.weekStart} options={[['monday', 'Monday'], ['sunday', 'Sunday']]} />
             <label className="tick">
               <input type="checkbox" name="reducedMotion" defaultChecked={user.reducedMotion} />
               Less movement

@@ -1,7 +1,7 @@
 export const COVERS = ['bouquet', 'ribbon', 'berries', 'meadow', 'cosy', 'sky', 'library', 'retro', 'sea', 'plain'];
 // A theme goes by the name of its cover. The rest are colours for the bouquet theme, from older journals.
 export const THEMES = [...COVERS, 'bluebell', 'rose', 'forest', 'lavender', 'ocean', 'cocoa', 'berry', 'classic'];
-export const PAGE_TYPES = ['cover', 'month', 'habits', 'goals', 'blank'];
+export const PAGE_TYPES = ['cover', 'month', 'habits', 'goals', 'blank', 'progress', 'year'];
 
 const isText = (value, max) => typeof value === 'string' && value.length <= max;
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -38,6 +38,7 @@ const SECTION_CONTENT = {
   habits: (content) => isList(content.habitIds, 100, (id) => isText(id, 60)),
   goals: (content) => isList(content.items, 200, isGoal),
   writing: (content) => isText(content.text, 100_000),
+  heatmap: (content) => ['month', 'year'].includes(content.period) && isText(content.show, 60),
 };
 const isSection = (s) =>
   isObject(s) && isText(s.id, 60) && isText(s.title, 200) && ['full', 'half'].includes(s.width) &&

@@ -7,6 +7,7 @@ const CONTENT = {
   habits: (content) => Array.isArray(content.habitIds),
   goals: (content) => Array.isArray(content.items) && content.items.every((i) => isObject(i) && isText(i.text)),
   writing: (content) => isText(content.text),
+  heatmap: (content) => ['month', 'year'].includes(content.period) && isText(content.show),
 };
 const isSection = (s) => isObject(s) && isText(s.id) && isText(s.title) && isObject(s.content) && Boolean(CONTENT[s.type]?.(s.content));
 

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../accounts/api.js';
 import { load, save } from '../editor/storage.js';
-import { addDays, switchDay } from './tracking.js';
+import { addDays, daysBetween, switchDay } from './tracking.js';
 
 const RETRY = 5000;
 const DAYS_BACK = 31;
 const EXTRA = 62; // loaded as well, so turning back a few days or looking at last month needs no wait
+const MOST = 400; // the server gives this many days at once
 
 // Changes the server does not have yet, by "entry:habit:day" or "mood:day". They also stay on this device.
 const waitingKey = (userId) => `habitat:waiting:${userId}`;
@@ -23,7 +24,12 @@ const withDay = (days, day, value) => {
 const apply = (data, { kind, habitId, day, value }) =>
   kind === 'mood'
     ? { ...data, moods: withDay(data.moods, day, value) }
-    : { ...data, entries: { ...data.entries, [habitId]: withDay(data.entries[habitId], day, value) } };
+    : {
+        ...data,
+        // A day filled in before a habit began means it began then. The server does the same.
+        habits: value ? data.habits.map((habit) => (habit.id === habitId && habit.startDate > day ? { ...habit, startDate: day } : habit)) : data.habits,
+        entries: { ...data.entries, [habitId]: withDay(data.entries[habitId], day, value) },
+      };
 const putGoals = (goals, changed) => [...goals.filter((goal) => !changed.some((c) => c.id === goal.id)), ...changed].sort((a, b) => a.id - b.id);
 
 // Puts a fresh answer for some days over what was known about them.
@@ -74,7 +80,7 @@ export function useTracking(userId, today) {
   const reload = useCallback(() => Promise.all(wanted.current.map(fetchDays)), [fetchDays]);
   const need = useCallback((from, to) => {
     if (wanted.current.some((span) => span.from <= from && span.to >= to)) return undefined;
-    const span = { from: addDays(from, -EXTRA), to };
+    const span = { from: addDays(from, -Math.max(0, Math.min(EXTRA, MOST - daysBetween(from, to)))), to };
     wanted.current = [...wanted.current, span];
     return fetchDays(span);
   }, [fetchDays]);
@@ -152,6 +158,8 @@ export function useTracking(userId, today) {
     loadProblem,
     reload,
     need,
+    // Whether these days have arrived, so a day that is still loading is not shown as empty.
+    covers: (from, to) => Boolean(shown?.spans.some((span) => span.from <= from && span.to >= to)),
     habits: shown?.habits ?? [],
     entries: shown?.entries ?? {},
     moods: shown?.moods ?? {},

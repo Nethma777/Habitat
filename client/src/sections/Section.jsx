@@ -1,18 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GoalLine } from '../today/Goals.jsx';
-import { amountWords, formatDay, isLogged, lastDays, weekdayLetter } from '../tracking/tracking.js';
+import HeatMap from '../progress/HeatMap.jsx';
+import { daysOf, readable } from '../progress/progress.js';
+import { amountWords, formatDay, isLogged, lastDays, monthOf, weekdayLetter } from '../tracking/tracking.js';
 import DraftText from './DraftText.jsx';
 import { newId } from '../editor/newId.js';
 
-function Habits({ section, tracking, today, days, ahead, onToggle }) {
-  const dates = lastDays(today, days, ahead);
+// A month in parts that fit the page: two halves, or weeks on a phone.
+function monthParts(month, days) {
+  const all = daysOf(month.start, month.end);
+  const size = days > 7 ? 16 : 7;
+  return Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size));
+}
+
+function Habits({ section, tracking, goalMonth, today, days, ahead, onToggle }) {
+  const [turned, setTurned] = useState(null); // the part of the month a person turned to
+  const { need } = tracking;
+  useEffect(() => { if (goalMonth) need?.(goalMonth.start, goalMonth.end); }, [need, goalMonth?.start, goalMonth?.end]);
+  const parts = goalMonth ? monthParts(goalMonth, days) : null;
+  // This month opens at today, an earlier one at its end, and a later one at its start.
+  const natural = parts && (today > goalMonth.end ? parts.length - 1 : Math.max(0, parts.findIndex((part) => part.includes(today))));
+  const index = turned ?? natural;
+  const dates = parts ? parts[index] : lastDays(today, days, ahead);
   // An empty list means all of them. Pages from before real habits hold the names of examples, which match nothing.
   const active = tracking.habits.filter((habit) => !habit.isArchived);
   const chosen = active.filter((habit) => section.content.habitIds.includes(String(habit.id)));
   const habits = chosen.length ? chosen : active;
   if (!habits.length) return <p>Your habits will show here. <a href="#/habits">Choose your first habit</a></p>;
   return (
-    <div className="habits" style={{ '--days': dates.length }}>
+    <div className="habits" style={{ '--days': parts ? parts[0].length : dates.length }}>
+      {parts && (
+        <div className="month-turn">
+          <button type="button" aria-label="Earlier days" disabled={index === 0} onClick={() => setTurned(index - 1)}>←</button>
+          <span aria-live="polite">{Number(dates[0].slice(8))} to {formatDay(dates.at(-1))}</span>
+          <button type="button" aria-label="Later days" disabled={index === parts.length - 1} onClick={() => setTurned(index + 1)}>→</button>
+        </div>
+      )}
       <div className="habit-row habit-days" aria-hidden="true">
         <span />
         {dates.map((date) => (
@@ -118,7 +141,28 @@ function Writing({ section, onChange }) {
   );
 }
 
-const TYPES = { habits: Habits, goals: Goals, writing: Writing };
+// A heat map of the page's own month or year. A page outside the months shows the current month.
+function Heatmap({ section, tracking, today, calendar }) {
+  const [picked, setPicked] = useState(null);
+  const { period, show } = section.content;
+  const year = calendar?.year ?? Number(today.slice(0, 4));
+  const { start, end } = period === 'year'
+    ? { start: `${year}-01-01`, end: `${year}-12-31` }
+    : calendar?.month ? monthOf(year, calendar.month) : monthOf(Number(today.slice(0, 4)), Number(today.slice(5, 7)));
+  const last = end < today ? end : today;
+  const started = start <= today;
+  const { need } = tracking;
+  useEffect(() => { if (started) need?.(start, last); }, [need, started, start, last]);
+  if (started && tracking.covers && !tracking.covers(start, last)) return <p>{tracking.loadProblem ?? 'Opening…'}</p>;
+  return (
+    <>
+      <HeatMap tracking={tracking} period={period} show={show} from={start} to={end} today={today} selected={picked} onSelect={setPicked} />
+      {picked && <p className="picked-day" aria-live="polite">{formatDay(picked)}: {readable(tracking, show, start, end)(picked).words}. <a href={`#/day/${picked}`}>Open this day</a></p>}
+    </>
+  );
+}
+
+const TYPES = { habits: Habits, goals: Goals, writing: Writing, heatmap: Heatmap };
 
 export default function Section({ days = 14, ahead = 1, ...props }) {
   const { section } = props;

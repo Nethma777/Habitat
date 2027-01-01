@@ -125,3 +125,16 @@ test('says why a photo cannot be added', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('This is not a photo.');
   expect(onAction).not.toHaveBeenCalled();
 });
+test('a heat map can be added, and told what to show', async () => {
+  const onAction = vi.fn();
+  const page = createStarterPage('June');
+  page.sections = [{ id: 'm', type: 'heatmap', title: 'My days', width: 'full', content: { period: 'month', show: 'all' } }];
+  render(<Toolbox page={page} habits={[{ id: 7, name: 'Swim' }]} onAction={onAction} />);
+  await open('Sections');
+  await press('Add heat map');
+  expect(last(onAction).section).toMatchObject({ type: 'heatmap', width: 'full', content: { period: 'month', show: 'all' } });
+  await userEvent.selectOptions(screen.getByLabelText('My days shows'), 'Swim');
+  expect(last(onAction)).toEqual({ type: 'section/update', id: 'm', changes: { content: { period: 'month', show: '7' } } });
+  await userEvent.selectOptions(screen.getByLabelText('My days covers'), 'A year');
+  expect(last(onAction)).toEqual({ type: 'section/update', id: 'm', changes: { content: { period: 'year', show: 'all' } } });
+});

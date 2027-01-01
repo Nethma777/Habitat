@@ -4,6 +4,7 @@ import PageCanvas from '../editor/PageCanvas.jsx';
 import DecorationLayer from '../editor/DecorationLayer.jsx';
 import { toServer } from '../editor/usePageSave.js';
 import { createSampleTracking } from '../tracking/tracking.js';
+import { sampleYear } from './sampleYear.js';
 import { MONTHS, PAGE_TYPES, titleFor } from './templates.js';
 import { go } from './useRoute.js';
 
@@ -21,6 +22,7 @@ export default function Gallery({ journal, today, onClose }) {
   const [problem, setProblem] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sample] = useState(() => createSampleTracking(today));
+  const [fullYear] = useState(() => sampleYear(journal.year));
 
   const add = async (type) => {
     if (busy) return;
@@ -44,10 +46,11 @@ export default function Gallery({ journal, today, onClose }) {
       <div className="gallery-pages">
         {Object.entries(PAGE_TYPES).map(([type, { name, about, create }]) => {
           const page = create({ journal, title: titleFor(type, month, journal) });
+          const hasMap = page.sections.some((section) => section.type === 'heatmap');
           return (
             <div className="gallery-card" key={type}>
               <div className="gallery-preview" aria-hidden="true" inert>
-                <PageCanvas page={page} tracking={sample} today={today} scale={0.2} onToggle={() => {}} onSectionChange={() => {}}>
+                <PageCanvas page={page} tracking={hasMap ? fullYear : sample} calendar={{ year: journal.year, month }} today={hasMap ? `${journal.year}-12-31` : today} scale={0.2} onToggle={() => {}} onSectionChange={() => {}}>
                   <DecorationLayer decorations={page.decorations} decorating={false} scale={0.2} pageHeight={1130} onSelect={() => {}} onAction={() => {}} />
                 </PageCanvas>
               </div>

@@ -16,7 +16,9 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 
 **Left from step 3:** diary and mood pages join the gallery in step 6. Photos are kept inside the page until they get private storage in step 6.
 
-**Left from step 4:** a page for a past month still shows the last 14 days instead of that month's days (step 5). A page shows all active habits, with no way yet to choose only some (step 6). Changing the first day of the week affects only new weekly goals.
+**Left from step 4:** a page shows all active habits, with no way yet to choose only some (step 6). Changing the first day of the week changes calendars at once, but only new weekly goals.
+
+**Left from step 5:** a period older than the last one is found by stepping back with the links, with no list of all recaps.
 
 ## Why this order
 

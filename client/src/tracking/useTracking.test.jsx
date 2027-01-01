@@ -121,3 +121,21 @@ test('a full device does not stop a tick from being saved', async () => {
   expect(sent(entry)).toHaveLength(1);
   full.mockRestore();
 });
+test('a whole year can be loaded, and is only covered once it has arrived', async () => {
+  const result = await open();
+  expect(result.current.covers('2027-05-10', DAY)).toBe(true);
+  expect(result.current.covers('2025-01-01', '2025-12-31')).toBe(false);
+  await act(() => result.current.need('2025-01-01', '2025-12-31'));
+  expect(result.current.covers('2025-01-01', '2025-12-31')).toBe(true);
+  const asked = new URL(calls.at(-1)[2], 'http://x').searchParams;
+  const length = (new Date(asked.get('to')) - new Date(asked.get('from'))) / 86_400_000;
+  expect(length).toBeGreaterThan(364);
+  expect(length).toBeLessThanOrEqual(400); // the most the server gives at once
+});
+test('logging a day before a habit began moves its beginning', async () => {
+  const result = await open();
+  act(() => result.current.tick(READ, '2026-12-30'));
+  expect(result.current.habits[0].startDate).toBe('2026-12-30');
+  await waitFor(() => expect(result.current.status).toBe('Saved'));
+  expect(result.current.habits[0].startDate).toBe('2026-12-30');
+});

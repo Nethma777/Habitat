@@ -15,6 +15,7 @@ const PATHS = {
   back: 'M4 4h11v11H4Zm14.500 5H20v11H9v-1.500',
   copy: 'M8 8h12v12H8ZM5 16H4V4h12v1M14 11v6m-3-3h6',
   plus: 'M12 5.500v13M5.500 12h13',
+  heatmap: 'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6ZM16 17h2',
   habits: 'M5 5h8a6 6 0 0 1 6 6v8h-8a6 6 0 0 1-6-6ZM8.500 8.500l7 7',
   goals: 'M5 5h14v14H5Zm3.500 7 2.500 2.500 4.500-5',
   writing: 'M5 19l1-4L16.500 4.500l3 3L9 18Zm9-12 3 3',

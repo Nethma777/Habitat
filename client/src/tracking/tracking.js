@@ -7,6 +7,8 @@ export function addDays(day, count) {
   return date.toISOString().slice(0, 10);
 }
 
+export const daysBetween = (from, to) => Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+
 export function lastDays(today, count, ahead = 0) {
   return Array.from({ length: count + ahead }, (_, i) => addDays(today, i - count + 1));
 }

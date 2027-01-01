@@ -103,12 +103,12 @@ Habitat is a responsive web app with a React front end, a Node.js and Express se
 |---|---|---|
 | FR-50 | The week heat map must show each habit across seven days. | US-29 |
 | FR-51 | The month heat map must show a calendar of that month. | US-30 |
-| FR-52 | The year heat map must show every day of the year, scrolling sideways on a phone if needed. | US-31 |
+| FR-52 | The year heat map must show every day of the year on one screen: a row for each month on a laptop, a column for each month on a phone. | US-31 |
 | FR-53 | Each heat map must support one habit, all habits or mood, using rules C-2 and C-3. Habit maps use light to dark shades of one colour. | US-29, US-30, US-31 |
 | FR-54 | Future days must look different from days with nothing logged. Each day must show its date and value as text when opened. | US-29, US-30, US-31 |
-| FR-55 | Heat maps must be available on the Progress screen and as page sections. | US-29, US-30, US-31 |
+| FR-55 | Heat maps must be available on the Progress screen. Month and year maps are also page sections, and the habit section covers the week. | US-29, US-30, US-31 |
 | FR-56 | Recaps must be available for each finished week, month and year that has data, and be offered once when the member next opens Habitat. | US-32 |
-| FR-57 | A recap must show days with any habit done, best day (rule C-5), mood counts, finished goals and a comparison with the previous period. If this period was lower, it must use neutral words. | US-32 |
+| FR-57 | A recap must show days with any habit logged, best day (rule C-5), mood counts, finished goals and a comparison with the previous period. If this period was lower, it must use neutral words. | US-32 |
 | FR-58 | Amount habits should have a line chart with the target and best day. Gaps are left as gaps, not drawn as zero. | US-33 |
 
 ### Release 2 pages and tools

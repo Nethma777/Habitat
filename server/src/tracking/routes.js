@@ -8,7 +8,7 @@ const LONGEST_RANGE = 400;
 
 const publicHabit = (row) => ({
   id: row.id, name: row.name, color: row.color, type: row.type, unit: row.unit, direction: row.direction, target: row.target_value,
-  suggestions: row.suggestions_on, startDate: row.start_date, isArchived: row.archived_on !== null, previous: row.previous ?? null,
+  suggestions: row.suggestions_on, startDate: row.start_date, archivedOn: row.archived_on, isArchived: row.archived_on !== null, previous: row.previous ?? null,
 });
 
 const notFound = (res, thing) => res.status(404).json({ error: `This ${thing} can't be found. It may have been removed.` });
