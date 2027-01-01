@@ -4,12 +4,30 @@ import { moveBox, resizeBox, rotateBox, toPagePoint } from './geometry.js';
 
 const STEP = 5;
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-const WORDED = { note: 'Sticky note', label: 'Label' };
+const WORDED = { note: 'Sticky note', label: 'Label', photo: 'Photo' };
 
 export function nameOf(decoration) {
   const { kind, asset, content } = decoration;
-  if (WORDED[kind]) return content.text ? `${WORDED[kind]}: ${content.text}` : WORDED[kind];
-  return `${ART[asset]?.name ?? 'Unknown'} ${kind}`;
+  if (WORDED[kind]) {
+    const title = asset.startsWith('bubble') ? 'Speech bubble' : WORDED[kind];
+    return content.text ? `${title}: ${content.text}` : title;
+  }
+  const name = ART[asset]?.name ?? 'Unknown';
+  return kind === 'piece' ? name : `${name} ${kind}`;
+}
+
+function Contents({ decoration: { kind, asset, content } }) {
+  const Picture = ART[asset]?.Picture;
+  if (Picture) return <Picture />;
+  if (kind === 'photo') {
+    return (
+      <span className="photo-frame">
+        <img src={content.src} alt="" draggable={false} />
+        {asset === 'polaroid' && <span className="photo-caption">{content.text}</span>}
+      </span>
+    );
+  }
+  return <span className="decoration-words">{content.text}</span>;
 }
 
 const sameBox = (a, b) => ['x', 'y', 'width', 'height', 'angle'].every((key) => a[key] === b[key]);
@@ -26,7 +44,6 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
   const drag = useRef(null);
   const [live, setLive] = useState(null); // where it is during a drag, before it is saved
   const box = live ?? decoration;
-  const Picture = ART[decoration.asset]?.Picture;
 
   const update = (changes) => onAction({ type: 'decoration/update', id: decoration.id, changes });
 
@@ -99,7 +116,7 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
 
   return (
     <div
-      className={`decoration decoration-${decoration.kind}${selected ? ' is-selected' : ''}${live ? ' is-moving' : ''}`}
+      className={`decoration decoration-${decoration.kind} art-is-${decoration.asset}${selected ? ' is-selected' : ''}${live ? ' is-moving' : ''}`}
       aria-label={nameOf(decoration)}
       style={{
         // A drag only changes the transform, which browsers can do without redrawing the page.
@@ -111,7 +128,7 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
       }}
       {...controls}
     >
-      {Picture ? <Picture /> : <span className="decoration-words">{decoration.content.text}</span>}
+      <Contents decoration={decoration} />
       {decorating && selected && (
         <>
           <span className="handle handle-rotate" data-handle="rotate" aria-hidden="true" />

@@ -125,6 +125,12 @@ export default function App({ today: fixedToday }) {
         </div>
       )}
 
+      {status === 'Not saved yet' && conflicts.length === 0 && (
+        <div className="conflict" role="alert">
+          <p>Your latest changes are not saved. Space on this device may be full, so try removing a photo. Habitat keeps trying while this page is open.</p>
+        </div>
+      )}
+
       {isPhone && (
         <div className="view-bar">
           <fieldset className="view-switch">

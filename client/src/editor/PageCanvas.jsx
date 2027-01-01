@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { TornEdge, Wash } from '../art/PageArt.jsx';
 import Section from '../sections/Section.jsx';
+import { lookOf } from '../theme/looks.js';
 import { heightFor, PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
 
 // The page keeps its own 800-unit size and is scaled as a whole, so saved positions always match.
@@ -26,7 +27,7 @@ export default function PageCanvas({ page, tracking, today, scale = 1, onToggle,
       <article
         ref={sheet}
         className={`paper paper-${page.style.paper}`}
-        style={{ '--paper': page.style.paperColor, minHeight: heightFor(page.decorations), transform: `scale(${scale})` }}
+        style={{ ...lookOf(page.style), minHeight: heightFor(page.decorations), transform: `scale(${scale})` }}
       >
         <Wash />
         <TornEdge />

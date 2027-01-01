@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { NOTES } from '../art/notes.js';
 import { ART } from '../art/stickers.jsx';
 import DraftText from '../sections/DraftText.jsx';
 import { newId } from './newId.js';
+import { COLOUR_THEMES, PAGE_FONTS, PAPER_COLOURS, PAPERS, TITLE_FONTS } from '../theme/looks.js';
+import { readPhoto } from './photos.js';
 import { createSection, PAGE_WIDTH } from './page.js';
 
-const PAPERS = [['dotted', 'Dotted'], ['lined', 'Lined'], ['grid', 'Grid'], ['plain', 'Plain']];
-const COLOURS = [['#FBFAFC', 'White'], ['#F6F8F4', 'Sage'], ['#FFF4F7', 'Blush'], ['#F1F5FC', 'Sky']];
 const DROP_Y = 420;
 
 const place = (kind, asset, width, height, content = {}) => ({
@@ -21,31 +22,106 @@ function lossOf({ type, content }) {
 }
 
 function ArtButtons({ kind, onAction }) {
+  const items = Object.entries(ART).filter(([, art]) => art.kind === kind);
+  const groups = [...new Set(items.map(([, art]) => art.group))];
+  return groups.map((group) => (
+    <div key={group}>
+      {groups.length > 1 && <h3>{group}</h3>}
+      <div className={`art-grid art-${kind} group-${group.toLowerCase()}`}>
+        {items
+          .filter(([, art]) => art.group === group)
+          .map(([asset, { name, width, height, Picture }]) => (
+            <button type="button" key={asset} aria-label={`Add ${name}`} title={name} onClick={() => onAction(place(kind, asset, width, height))}>
+              <Picture />
+            </button>
+          ))}
+      </div>
+    </div>
+  ));
+}
+
+function NoteButtons({ onAction }) {
   return (
-    <div className={`art-grid art-${kind}`}>
-      {Object.entries(ART)
-        .filter(([, art]) => art.kind === kind)
-        .map(([asset, { name, width, height, Picture }]) => (
-          <button type="button" key={asset} aria-label={`Add ${name}`} title={name} onClick={() => onAction(place(kind, asset, width, height))}>
-            <Picture />
-          </button>
-        ))}
+    <div className="note-grid">
+      {Object.entries(NOTES).map(([asset, { name, width, height }]) => (
+        <button type="button" key={asset} aria-label={`Add ${name}`} onClick={() => onAction(place('note', asset, width, height, { text: 'New note' }))}>
+          <span className={`decoration-note art-is-${asset}`} aria-hidden="true"><span className="decoration-words" /></span>
+          {name}
+        </button>
+      ))}
+      <button type="button" aria-label="Add label" onClick={() => onAction(place('label', 'label', 200, 54, { text: 'New label' }))}>
+        <span className="decoration-label" aria-hidden="true"><span className="decoration-words" /></span>
+        Label
+      </button>
     </div>
   );
 }
 
-function Choices({ legend, name, options, value, onPick, swatch }) {
+function PhotoPicker({ onAction }) {
+  const [problem, setProblem] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const choose = async (event) => {
+    const input = event.target;
+    const [file] = input.files;
+    if (!file) return;
+    setProblem(null);
+    setBusy(true);
+    try {
+      const { src, width, height } = await readPhoto(file);
+      const shown = 240;
+      onAction(place('photo', 'polaroid', shown, Math.round((shown * height) / width) + 34, { src, text: '' }));
+    } catch (error) {
+      setProblem(error.message);
+    } finally {
+      setBusy(false);
+      input.value = ''; // so the same photo can be chosen again
+    }
+  };
+  return (
+    <>
+      <label className="photo-pick">
+        {busy ? 'Opening your photo' : 'Choose a photo'}
+        <input type="file" accept="image/*" aria-label="Choose a photo" disabled={busy} onChange={choose} />
+      </label>
+      {problem && <p role="alert" className="problem">{problem}</p>}
+      <p className="small">Photos stay on this device. Select one on the page to change its frame or add a caption.</p>
+    </>
+  );
+}
+
+// Each option: [id, label, style for the label, colours to show]
+function Choices({ legend, name, options, value, onPick }) {
   return (
     <fieldset className="choices">
       <legend>{legend}</legend>
-      {options.map(([id, label]) => (
+      {options.map(([id, label, style, colours]) => (
         <label key={id}>
           <input type="radio" name={name} checked={value === id} onChange={() => onPick(id)} />
-          {swatch && <span className="swatch" style={{ background: id }} aria-hidden="true" />}
-          {label}
+          {colours && (
+            <span className="swatches" aria-hidden="true">
+              {colours.map((colour) => <span key={colour} className="swatch" style={{ background: colour }} />)}
+            </span>
+          )}
+          <span style={style}>{label}</span>
         </label>
       ))}
     </fieldset>
+  );
+}
+
+const inFont = ([id, { name, family, size, weight }]) => [id, name, { fontFamily: family, fontWeight: weight, fontSize: `${1.25 * size}em`, lineHeight: 1.2 }];
+
+function Look({ style, onAction }) {
+  const pick = (key) => (id) => onAction({ type: 'page/style', changes: { [key]: id } });
+  const themes = Object.entries(COLOUR_THEMES).map(([id, { name, title, washA, washB }]) => [id, name, undefined, [title, washA, washB]]);
+  return (
+    <>
+      <Choices legend="Colour theme" name="colours" options={themes} value={style.colours ?? 'bluebell'} onPick={pick('colours')} />
+      <Choices legend="Title lettering" name="title-font" options={Object.entries(TITLE_FONTS).map(inFont)} value={style.titleFont ?? 'letter'} onPick={pick('titleFont')} />
+      <Choices legend="Writing" name="page-font" options={Object.entries(PAGE_FONTS).map(inFont)} value={style.pageFont ?? 'print'} onPick={pick('pageFont')} />
+      <Choices legend="Paper pattern" name="paper" options={PAPERS} value={style.paper} onPick={pick('paper')} />
+      <Choices legend="Paper colour" name="paper-colour" options={PAPER_COLOURS.map(([id, name]) => [id, name, undefined, [id]])} value={style.paperColor} onPick={pick('paperColor')} />
+    </>
   );
 }
 
@@ -101,35 +177,45 @@ function CrowdButton({ onAction }) {
   return <button type="button" onClick={crowd}>Add 100 decorations</button>;
 }
 
-export default function Toolbox({ page, onAction }) {
-  const style = (changes) => onAction({ type: 'page/style', changes });
-  const addSection = (type) => onAction({ type: 'section/add', section: createSection(type, newId()) });
+function Sections({ sections, onAction }) {
+  const add = (type) => onAction({ type: 'section/add', section: createSection(type, newId()) });
   return (
-    <aside className="panel toolbox" aria-label="Decorating tools">
-      <h2>Stickers</h2>
-      <ArtButtons kind="sticker" onAction={onAction} />
-      <h2>Tape</h2>
-      <ArtButtons kind="tape" onAction={onAction} />
-      <h2>Notes</h2>
-      <div className="button-pair">
-        <button type="button" aria-label="Add sticky note" onClick={() => onAction(place('note', 'note', 230, 120, { text: 'New note' }))}>Sticky note</button>
-        <button type="button" aria-label="Add label" onClick={() => onAction(place('label', 'label', 200, 54, { text: 'New label' }))}>Label</button>
-      </div>
-      <h2>Paper</h2>
-      <Choices legend="Pattern" name="paper" options={PAPERS} value={page.style.paper} onPick={(paper) => style({ paper })} />
-      <Choices legend="Colour" name="paper-colour" options={COLOURS} value={page.style.paperColor} onPick={(paperColor) => style({ paperColor })} swatch />
-      <h2>Sections</h2>
+    <>
       <ol className="section-list">
-        {page.sections.map((section, index) => (
-          <SectionRow key={section.id} section={section} index={index} count={page.sections.length} onAction={onAction} />
+        {sections.map((section, index) => (
+          <SectionRow key={section.id} section={section} index={index} count={sections.length} onAction={onAction} />
         ))}
       </ol>
       <div className="button-pair">
-        <button type="button" aria-label="Add writing" onClick={() => addSection('writing')}>Add writing</button>
-        <button type="button" onClick={() => addSection('goals')}>Add goals</button>
-        <button type="button" onClick={() => addSection('habits')}>Add habits</button>
+        <button type="button" onClick={() => add('writing')}>Add writing</button>
+        <button type="button" onClick={() => add('goals')}>Add goals</button>
+        <button type="button" onClick={() => add('habits')}>Add habits</button>
       </div>
-      {import.meta.env.DEV && <CrowdButton onAction={onAction} />}
+    </>
+  );
+}
+
+const TABS = ['Stickers', 'Tape', 'Photos', 'Notes', 'Extras', 'Look', 'Sections'];
+
+export default function Toolbox({ page, onAction }) {
+  const [tab, setTab] = useState(TABS[0]);
+  return (
+    <aside className="panel toolbox" aria-label="Decorating tools">
+      <div className="tool-tabs">
+        {TABS.map((name) => (
+          <button type="button" key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>
+        ))}
+      </div>
+      <div className="tool-body">
+        {tab === 'Stickers' && <ArtButtons kind="sticker" onAction={onAction} />}
+        {tab === 'Tape' && <ArtButtons kind="tape" onAction={onAction} />}
+        {tab === 'Photos' && <PhotoPicker onAction={onAction} />}
+        {tab === 'Notes' && <NoteButtons onAction={onAction} />}
+        {tab === 'Extras' && <ArtButtons kind="piece" onAction={onAction} />}
+        {tab === 'Look' && <Look style={page.style} onAction={onAction} />}
+        {tab === 'Sections' && <Sections sections={page.sections} onAction={onAction} />}
+        {import.meta.env.DEV && tab === 'Stickers' && <CrowdButton onAction={onAction} />}
+      </div>
     </aside>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Toolbox from './Toolbox.jsx';
 import { createStarterPage } from './page.js';
@@ -9,6 +9,7 @@ const show = () => {
   return onAction;
 };
 const press = (name) => userEvent.click(screen.getByRole('button', { name }));
+const open = (tab) => press(tab);
 const last = (onAction) => onAction.mock.lastCall[0];
 
 test('adds a sticker near the middle', async () => {
@@ -20,23 +21,29 @@ test('adds a sticker near the middle', async () => {
 });
 test('adds tape, a sticky note and a label', async () => {
   const onAction = show();
+  await open('Tape');
   await press('Add Blush dots');
   expect(last(onAction).decoration).toMatchObject({ kind: 'tape', asset: 'tape-blush' });
-  await press('Add sticky note');
-  expect(last(onAction).decoration).toMatchObject({ kind: 'note', content: { text: 'New note' } });
+  await open('Notes');
+  await press('Add Yellow note');
+  expect(last(onAction).decoration).toMatchObject({ kind: 'note', asset: 'note-butter', content: { text: 'New note' } });
+  await press('Add Speech bubble');
+  expect(last(onAction).decoration).toMatchObject({ kind: 'note', asset: 'bubble' });
   await press('Add label');
   expect(last(onAction).decoration).toMatchObject({ kind: 'label', content: { text: 'New label' } });
 });
 test('changes paper and its colour', async () => {
   const onAction = show();
+  await open('Look');
   expect(screen.getByRole('radio', { name: 'Dotted' })).toBeChecked();
   await userEvent.click(screen.getByRole('radio', { name: 'Lined' }));
   expect(onAction).toHaveBeenCalledWith({ type: 'page/style', changes: { paper: 'lined' } });
-  await userEvent.click(screen.getByRole('radio', { name: 'Sage' }));
-  expect(onAction).toHaveBeenCalledWith({ type: 'page/style', changes: { paperColor: '#F6F8F4' } });
+  await userEvent.click(screen.getByRole('radio', { name: 'Mint' }));
+  expect(onAction).toHaveBeenCalledWith({ type: 'page/style', changes: { paperColor: '#EEF6F3' } });
 });
 test('moves a section without dragging', async () => {
   const onAction = show();
+  await open('Sections');
   await press('Move Goals up');
   expect(onAction).toHaveBeenCalledWith({ type: 'section/move', id: 'goals', toIndex: 0 });
   expect(screen.getByRole('button', { name: 'Move Habits up' })).toBeDisabled();
@@ -44,6 +51,7 @@ test('moves a section without dragging', async () => {
 });
 test('renames and resizes a section', async () => {
   const onAction = show();
+  await open('Sections');
   const name = screen.getByRole('textbox', { name: 'Name of Goals' });
   await userEvent.clear(name);
   await userEvent.type(name, 'June goals');
@@ -54,6 +62,7 @@ test('renames and resizes a section', async () => {
 });
 test('a section always keeps a name', async () => {
   const onAction = show();
+  await open('Sections');
   const name = screen.getByRole('textbox', { name: 'Name of Goals' });
   await userEvent.clear(name);
   await userEvent.tab();
@@ -62,11 +71,13 @@ test('a section always keeps a name', async () => {
 });
 test('adds a section', async () => {
   const onAction = show();
+  await open('Sections');
   await press('Add writing');
   expect(last(onAction)).toMatchObject({ type: 'section/add', section: { type: 'writing', content: { text: '' } } });
 });
 test('asks before removing writing, and not before removing habits', async () => {
   const onAction = show();
+  await open('Sections');
   await press('Remove Notes');
   expect(onAction).not.toHaveBeenCalled();
   const dialog = screen.getByRole('dialog', { name: 'Remove Notes and its writing?' });
@@ -78,4 +89,31 @@ test('asks before removing writing, and not before removing habits', async () =>
   await press('Remove Notes');
   await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove' }));
   expect(onAction).toHaveBeenLastCalledWith({ type: 'section/remove', id: 'notes' });
+});
+test('changes lettering and the colour theme', async () => {
+  const onAction = show();
+  await open('Look');
+  expect(screen.getByRole('radio', { name: 'Bluebell' })).toBeChecked();
+  await userEvent.click(screen.getByRole('radio', { name: 'Rose' }));
+  expect(last(onAction)).toEqual({ type: 'page/style', changes: { colours: 'rose' } });
+  await userEvent.click(screen.getByRole('radio', { name: 'Chunky' }));
+  expect(last(onAction)).toEqual({ type: 'page/style', changes: { titleFont: 'chunky' } });
+  await userEvent.click(screen.getByRole('radio', { name: 'Quick pen' }));
+  expect(last(onAction)).toEqual({ type: 'page/style', changes: { pageFont: 'quick' } });
+});
+test('adds paper scraps, paint, lines and words', async () => {
+  const onAction = show();
+  await open('Extras');
+  for (const name of ['Torn lined paper', 'Blue brush stroke', 'Leafy divider', 'Good day']) {
+    await press(`Add ${name}`);
+    expect(last(onAction).decoration.kind).toBe('piece');
+  }
+});
+test('says why a photo cannot be added', async () => {
+  const onAction = show();
+  await open('Photos');
+  const file = new File(['x'], 'notes.pdf', { type: 'application/pdf' });
+  fireEvent.change(screen.getByLabelText('Choose a photo'), { target: { files: [file] } });
+  expect(await screen.findByRole('alert')).toHaveTextContent('This is not a photo.');
+  expect(onAction).not.toHaveBeenCalled();
 });

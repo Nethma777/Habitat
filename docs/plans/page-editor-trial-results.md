@@ -28,6 +28,25 @@ The target is met in the middle normal run and the 2 times slower test, but the 
 - The turning handle was hidden for stickers near the top of the page.
 - New stickers needed about 110 presses of Tab to reach. They now get focus at once.
 
+## Independent review
+
+A fresh reviewer found two critical and four important problems. All six are fixed, each with a test that failed first:
+
+- Letters could vanish when typing with short pauses.
+- Closing an old tab could overwrite newer work from another tab.
+- "Saved" could show while the last words were not saved yet.
+- Copied stickers, or stickers on a page that got shorter, could leave the page.
+- Habits could be marked on the wrong day after midnight.
+- Dragging could undo a size typed just before.
+
+Smaller points left for later: long notes are cut off without a sign, resizing jumps slightly at the start, keyboard focus is lost after removing a section, goals can't be edited or deleted one by one, and two rare cases when browser storage is full or blocked.
+
+Not tested yet: a real phone, and Safari.
+
+## Photos
+
+Photos are shrunk to 900 px and stored in the browser, so only a limited number fit, roughly 20. Real photo storage arrives with accounts.
+
 ## Owner's try
 
 To fill in after ten minutes on a laptop, then on a phone.

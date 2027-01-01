@@ -13,9 +13,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/caveat": "^6.0.2",
+    "@fontsource/caveat-brush": "^6.0.1",
+    "@fontsource/charm": "^6.0.2",
+    "@fontsource/eb-garamond": "^6.0.2",
     "@fontsource/figtree": "^6.0.1",
+    "@fontsource/gaegu": "^6.0.1",
+    "@fontsource/grandstander": "^6.0.2",
+    "@fontsource/great-vibes": "^6.0.3",
+    "@fontsource/mali": "^6.0.2",
     "@fontsource/patrick-hand": "^6.0.2",
     "@fontsource/pinyon-script": "^6.0.2",
+    "@fontsource/playfair-display": "^6.0.2",
     "@fontsource/satisfy": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

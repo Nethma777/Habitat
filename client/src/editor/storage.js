@@ -10,10 +10,13 @@ const CONTENT = {
 };
 const isSection = (s) => isObject(s) && isText(s.id) && isText(s.title) && isObject(s.content) && Boolean(CONTENT[s.type]?.(s.content));
 
+const WORDS = ['note', 'label'];
+const isPhoto = ({ src, text }) => isText(text) && isText(src) && src.startsWith('data:image/');
+
 const isDecoration = (d) =>
   isObject(d) && isText(d.id) && isObject(d.content) &&
   ['x', 'y', 'width', 'height', 'angle'].every((key) => Number.isFinite(d[key])) &&
-  (['note', 'label'].includes(d.kind) ? isText(d.content.text) : Object.hasOwn(ART, d.asset));
+  (WORDS.includes(d.kind) ? isText(d.content.text) : d.kind === 'photo' ? isPhoto(d.content) : Object.hasOwn(ART, d.asset));
 
 export const isPage = (value) =>
   isObject(value) && value.formatVersion === 1 && isText(value.title) && isObject(value.style) &&

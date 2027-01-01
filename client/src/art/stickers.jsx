@@ -1,12 +1,9 @@
 import { memo } from 'react';
+import { MORE_STICKERS } from './moreStickers.jsx';
+import { PIECES } from './pieces.jsx';
+import { svg } from './svg.jsx';
 
 // Original artwork drawn for Habitat.
-const svg = (viewBox, children) => (
-  <svg viewBox={viewBox} width="100%" height="100%" aria-hidden="true" focusable="false">
-    {children}
-  </svg>
-);
-
 function flower({ petal, shade, edge }) {
   return function Flower() {
     return svg('0 0 120 120', [0, 72, 144, 216, 288].map((turn) => (
@@ -139,23 +136,69 @@ const sprigs = (
   </g>
 );
 
-const sticker = (name, width, height, Picture) => ({ name, kind: 'sticker', width, height, Picture: memo(Picture) });
-const strip = (name, Picture) => ({ name, kind: 'tape', width: 180, height: 50, Picture: memo(Picture) });
+const stripes = (
+  <g stroke="#fff" strokeWidth="9" opacity=".65">
+    {[0, 26, 52, 78, 104, 130, 156].map((x) => <path key={x} d={`M${x + 6} 49 ${x + 24} 1`} />)}
+  </g>
+);
+const lines = <path d="M6 9H174M6 17H174M6 33H174M6 41H174" stroke="#fff" strokeWidth="2.500" opacity=".8" />;
+const hearts = (
+  <g fill="#fff" opacity=".85">
+    {[18, 46, 74, 102, 130, 158].map((x, i) => <path key={x} transform={`translate(${x} ${i % 2 ? 30 : 18})`} d="M0 8C-12-1-8-9-4-9-1-9 0-6 0-4 0-6 1-9 4-9 8-9 12-1 0 8Z" />)}
+  </g>
+);
+const stars = (
+  <g fill="#fff" opacity=".9">
+    {[18, 42, 66, 90, 114, 138, 162].map((x, i) => <path key={x} transform={`translate(${x} ${i % 2 ? 34 : 16})`} d="M0-8Q1-1 8 0 1 1 0 8-1 1-8 0-1-1 0-8Z" />)}
+  </g>
+);
+const blooms = (
+  <g>
+    {[20, 54, 88, 122, 156].map((x, i) => (
+      <g key={x} transform={`translate(${x} ${i % 2 ? 31 : 20})`}>
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy="-6" rx="4" ry="6" fill="#fff" opacity=".9" transform={`rotate(${a})`} />)}
+        <circle r="3" fill="#e9c862" />
+      </g>
+    ))}
+  </g>
+);
 
+const art = (kind) => ([name, group, width, height, viewBox, drawing]) =>
+  ({ name, kind, group, width, height, Picture: memo(() => svg(viewBox, drawing)) });
+const all = (list, kind) => Object.fromEntries(Object.entries(list).map(([id, entry]) => [id, art(kind)(entry)]));
+const sticker = (name, group, width, height, Picture) => ({ name, kind: 'sticker', group, width, height, Picture: memo(Picture) });
+const strip = (name, base, pattern) => ({ name, kind: 'tape', group: 'Tape', width: 180, height: 50, Picture: memo(tape(base, pattern)) });
+
+// Every drawn thing a person can place, by id. Saved pages refer to these ids, so never rename one.
 export const ART = {
-  'flower-blue': sticker('Blue flower', 110, 110, flower({ petal: '#a8c1ea', shade: '#8caade', edge: '#5f82c4' })),
-  'flower-lilac': sticker('Lilac flower', 110, 110, flower({ petal: '#cfc1ee', shade: '#b19ddd', edge: '#8a72c0' })),
-  'flower-blush': sticker('Blush flower', 110, 110, flower({ petal: '#f6cdd8', shade: '#eba9bc', edge: '#c26a82' })),
-  'leaf-sage': sticker('Sage leaves', 90, 135, leaves({ leaf: '#c8dabb', shade: '#a5c192', edge: '#6b8c56' })),
-  'leaf-teal': sticker('Teal leaves', 90, 135, leaves({ leaf: '#c3e0df', shade: '#98c5c4', edge: '#4f8f8d' })),
-  star: sticker('Star', 60, 60, Star),
-  heart: sticker('Heart', 70, 63, Heart),
-  moon: sticker('Moon', 90, 90, Moon),
-  bow: sticker('Bow', 110, 92, Bow),
-  cup: sticker('Cup', 110, 101, Cup),
-  book: sticker('Book', 130, 90, Book),
-  butterfly: sticker('Butterfly', 110, 92, Butterfly),
-  'tape-blue': strip('Blue gingham', tape('#a8c1ea', gingham)),
-  'tape-blush': strip('Blush dots', tape('#f3c5d2', dots)),
-  'tape-sage': strip('Sage sprigs', tape('#cfdfc3', sprigs)),
+  'flower-blue': sticker('Blue flower', 'Nature', 110, 110, flower({ petal: '#a8c1ea', shade: '#8caade', edge: '#5f82c4' })),
+  'flower-lilac': sticker('Lilac flower', 'Nature', 110, 110, flower({ petal: '#cfc1ee', shade: '#b19ddd', edge: '#8a72c0' })),
+  'flower-blush': sticker('Blush flower', 'Nature', 110, 110, flower({ petal: '#f6cdd8', shade: '#eba9bc', edge: '#c26a82' })),
+  'leaf-sage': sticker('Sage leaves', 'Nature', 90, 135, leaves({ leaf: '#c8dabb', shade: '#a5c192', edge: '#6b8c56' })),
+  'leaf-teal': sticker('Teal leaves', 'Nature', 90, 135, leaves({ leaf: '#c3e0df', shade: '#98c5c4', edge: '#4f8f8d' })),
+  butterfly: sticker('Butterfly', 'Nature', 110, 92, Butterfly),
+  star: sticker('Star', 'Sky', 60, 60, Star),
+  moon: sticker('Moon', 'Sky', 90, 90, Moon),
+  cup: sticker('Cup', 'Food', 110, 101, Cup),
+  book: sticker('Book', 'Cosy', 130, 90, Book),
+  heart: sticker('Heart', 'Happy', 70, 63, Heart),
+  bow: sticker('Bow', 'Happy', 110, 92, Bow),
+  ...all(MORE_STICKERS, 'sticker'),
+  'tape-blue': strip('Blue gingham', '#a8c1ea', gingham),
+  'tape-blush': strip('Blush dots', '#f3c5d2', dots),
+  'tape-sage': strip('Sage sprigs', '#cfdfc3', sprigs),
+  'tape-blush-gingham': strip('Blush gingham', '#f0b4c5', gingham),
+  'tape-lilac-gingham': strip('Lilac gingham', '#c3b2e8', gingham),
+  'tape-sage-gingham': strip('Sage gingham', '#b2cca1', gingham),
+  'tape-blue-stripes': strip('Blue stripes', '#b5cbf0', stripes),
+  'tape-butter-stripes': strip('Yellow stripes', '#f3df98', stripes),
+  'tape-lilac-hearts': strip('Lilac hearts', '#cdbeee', hearts),
+  'tape-blush-hearts': strip('Blush hearts', '#f3bccb', hearts),
+  'tape-blue-stars': strip('Starry blue', '#93aadb', stars),
+  'tape-teal-dots': strip('Teal dots', '#afd6d4', dots),
+  'tape-teal-flowers': strip('Teal flowers', '#a5cfcd', blooms),
+  'tape-peach-flowers': strip('Peach flowers', '#f6c9ab', blooms),
+  'tape-kraft-lines': strip('Brown paper lines', '#d9bf9f', lines),
+  'tape-butter': strip('Plain yellow', '#f6e7b4', null),
+  ...all(PIECES, 'piece'),
 };

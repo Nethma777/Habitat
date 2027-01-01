@@ -1,3 +1,4 @@
+import { FRAMES, NOTES } from '../art/notes.js';
 import DraftText from '../sections/DraftText.jsx';
 import { nameOf } from './DecorationLayer.jsx';
 import { setWidth } from './geometry.js';
@@ -23,26 +24,41 @@ function NumberField({ label, unit, value, onNumber }) {
   );
 }
 
+function Choice({ label, value, options, onPick }) {
+  return (
+    <label className="field field-pair">
+      <span>{label}</span>
+      <select aria-label={label} value={value} onChange={(e) => onPick(e.target.value)}>
+        {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export default function Inspector({ decoration, onAction }) {
   const { id } = decoration;
   const update = (changes) => onAction({ type: 'decoration/update', id, changes });
-  const hasWords = decoration.kind === 'note' || decoration.kind === 'label';
+  const { kind, asset, content } = decoration;
+  const wordsLabel = { note: 'Text', label: 'Text', photo: 'Caption' }[kind];
 
   return (
     <section className="panel inspector" aria-label="Selected decoration" key={id}>
       <h2>{nameOf(decoration)}</h2>
-      {hasWords && (
+      {wordsLabel && (
         <label className="field field-wide">
-          <span>Text</span>
+          <span>{wordsLabel}</span>
           <DraftText
             multiline
             rows={3}
-            aria-label="Text"
-            value={decoration.content.text}
-            onCommit={(text) => update({ content: { ...decoration.content, text } })}
+            aria-label={wordsLabel}
+            value={content.text}
+            onCommit={(text) => update({ content: { ...content, text } })}
           />
         </label>
       )}
+      {kind === 'photo' && asset !== 'polaroid' && content.text && <p className="small">The caption shows in the Instant photo frame.</p>}
+      {kind === 'photo' && <Choice label="Frame" value={asset} options={Object.entries(FRAMES)} onPick={(next) => update({ asset: next })} />}
+      {kind === 'note' && <Choice label="Style" value={asset} options={Object.entries(NOTES).map(([key, { name }]) => [key, name])} onPick={(next) => update({ asset: next })} />}
       <NumberField
         label="Width"
         value={decoration.width}

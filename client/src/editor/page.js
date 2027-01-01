@@ -19,7 +19,7 @@ export function createStarterPage(title) {
   return {
     formatVersion: 1,
     title,
-    style: { paper: 'dotted', paperColor: '#FBFAFC' },
+    style: { paper: 'dotted', paperColor: '#FBFAFC', colours: 'bluebell', titleFont: 'letter', pageFont: 'print' },
     sections: [
       createSection('habits', 'habits'),
       {

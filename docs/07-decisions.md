@@ -58,6 +58,16 @@ The owner approved these with the documents on 1 January 2027.
 | 9 | Heat maps use one colour from light to strong | Mixed colours hide which days were better |
 | 10 | Number limits, such as 500 MB of photos and 60 stickers, are starting points | They can change after testing |
 
+## Added after the first look at the page editor
+
+The owner asked for these on 1 January 2027, so they moved from step 6 of the roadmap into the trial:
+
+- Title lettering, writing style and colour themes for each page
+- At least 60 stickers in groups, and 15 tapes
+- Photos with frames, paper scraps, paint, lines, handwritten words, speech bubbles and coloured notes
+
+Colour themes change the words, watercolour and torn paper together. The five full themes, such as Night sky, are still planned for step 6.
+
 ## Left to the builder
 
 - Libraries for the page editor, writing and charts. Test a small editor with 100 decorations before choosing.

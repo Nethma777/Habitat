@@ -77,3 +77,22 @@ test('words typed just before closing are saved', async () => {
   act(() => window.dispatchEvent(new Event('pagehide')));
   expect(localStorage.getItem('habitat:trial:page')).toContain('last thought');
 });
+test('a chosen look changes the page, and can be undone', async () => {
+  render(<App today="2027-06-04" />);
+  const colour = () => screen.getByRole('article').style.getPropertyValue('--title');
+  expect(colour()).toBe('#5C66A6');
+  await userEvent.click(screen.getByText('Decorate'));
+  await userEvent.click(screen.getByText('Look'));
+  await userEvent.click(screen.getByLabelText('Forest'));
+  expect(colour()).toBe('#4B7046');
+  await userEvent.click(screen.getByText('Undo'));
+  expect(colour()).toBe('#5C66A6');
+});
+test('explains what to do when there is no room to save', async () => {
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+  render(<App today="2027-06-04" />);
+  await userEvent.click(screen.getByLabelText('Read, 4 June'));
+  expect(await screen.findByText(/latest changes are not saved/, {}, { timeout: 4000 })).toBeInTheDocument();
+  expect(screen.getByText('Not saved yet')).toBeInTheDocument();
+  full.mockRestore();
+});

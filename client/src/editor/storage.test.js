@@ -32,3 +32,8 @@ test('blocked storage does not stop the app', () => {
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
   expect(load('k', isPage)).toBeNull();
 });
+test('accepts photos made by the app, and nothing that points elsewhere', () => {
+  const withPhoto = (src) => ({ ...createStarterPage('June'), decorations: [{ id: 'p', kind: 'photo', asset: 'polaroid', x: 0, y: 0, width: 200, height: 220, angle: 0, content: { src, text: '' } }] });
+  expect(isPage(withPhoto('data:image/jpeg;base64,AA=='))).toBe(true);
+  expect(isPage(withPhoto('https://example.com/track.jpg'))).toBe(false);
+});

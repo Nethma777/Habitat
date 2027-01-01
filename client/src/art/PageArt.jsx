@@ -22,8 +22,8 @@ export function Wash({ className = '' }) {
         <feComposite in="blot" operator="in" />
       </filter>
       <g filter="url(#watercolour)">
-        <ellipse cx="200" cy="66" rx="138" ry="84" fill="#b5cdf3" />
-        <ellipse cx="335" cy="130" rx="112" ry="88" fill="#f6c6d4" />
+        <ellipse cx="200" cy="66" rx="138" ry="84" fill="var(--wash-a)" />
+        <ellipse cx="335" cy="130" rx="112" ry="88" fill="var(--wash-b)" />
       </g>
     </svg>
   );
@@ -33,7 +33,7 @@ export function TornEdge() {
   return (
     <svg className="torn" viewBox="0 0 800 130" aria-hidden="true" focusable="false">
       <path d={PAPER_EDGE} fill="#fff" />
-      <path d={COLOUR_EDGE} fill="#d5caef" />
+      <path d={COLOUR_EDGE} fill="var(--torn)" />
     </svg>
   );
 }

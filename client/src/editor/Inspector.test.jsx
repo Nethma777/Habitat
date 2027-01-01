@@ -60,3 +60,16 @@ test('a slow typist can finish a number', async () => {
   await userEvent.type(field, '00{Enter}');
   expect(onAction).toHaveBeenCalledWith({ type: 'decoration/update', id: 's1', changes: expect.objectContaining({ width: 200 }) });
 });
+test('a photo can change frame and caption', async () => {
+  const content = { src: 'data:image/jpeg;base64,AA==', text: '' };
+  const onAction = show({ ...s1, kind: 'photo', asset: 'polaroid', content });
+  await userEvent.selectOptions(screen.getByLabelText('Frame'), 'Oval');
+  expect(onAction).toHaveBeenLastCalledWith({ type: 'decoration/update', id: 's1', changes: { asset: 'oval' } });
+  await fill('Caption', 'beach day');
+  expect(onAction).toHaveBeenLastCalledWith({ type: 'decoration/update', id: 's1', changes: { content: { ...content, text: 'beach day' } } });
+});
+test('a note can change style', async () => {
+  const onAction = show({ ...s1, kind: 'note', asset: 'note', content: { text: 'hi' } });
+  await userEvent.selectOptions(screen.getByLabelText('Style'), 'Blush note');
+  expect(onAction).toHaveBeenLastCalledWith({ type: 'decoration/update', id: 's1', changes: { asset: 'note-blush' } });
+});
