@@ -1,0 +1,50 @@
+const COPY_OFFSET = 20;
+
+const replace = (list, id, changes) => list.map((item) => (item.id === id ? { ...item, ...changes } : item));
+const without = (list, id) => list.filter((item) => item.id !== id);
+
+function moveTo(list, id, toIndex) {
+  const from = list.findIndex((item) => item.id === id);
+  const to = Math.max(0, Math.min(list.length - 1, toIndex));
+  if (from === -1 || from === to) return list;
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+export function pageReducer(page, action) {
+  const { sections, decorations } = page;
+  const withSections = (next) => (next === sections ? page : { ...page, sections: next });
+  const withDecorations = (next) => (next === decorations ? page : { ...page, decorations: next });
+
+  switch (action.type) {
+    case 'page/style':
+      return { ...page, style: { ...page.style, ...action.changes } };
+    case 'section/add':
+      return withSections([...sections, action.section]);
+    case 'section/update':
+      return withSections(replace(sections, action.id, action.changes));
+    case 'section/move':
+      return withSections(moveTo(sections, action.id, action.toIndex));
+    case 'section/remove':
+      return withSections(without(sections, action.id));
+    case 'decoration/add':
+      return withDecorations([...decorations, action.decoration]);
+    case 'decoration/update':
+      return withDecorations(replace(decorations, action.id, action.changes));
+    case 'decoration/copy': {
+      const original = decorations.find((item) => item.id === action.id);
+      if (!original) return page;
+      const copy = { ...original, id: action.newId, x: original.x + COPY_OFFSET, y: original.y + COPY_OFFSET };
+      return withDecorations([...decorations, copy]);
+    }
+    case 'decoration/remove':
+      return withDecorations(without(decorations, action.id));
+    case 'decoration/order': {
+      const index = decorations.findIndex((item) => item.id === action.id);
+      return withDecorations(moveTo(decorations, action.id, index + (action.direction === 'forward' ? 1 : -1)));
+    }
+    default:
+      throw new Error(`Unknown page action: ${action.type}`);
+  }
+}
