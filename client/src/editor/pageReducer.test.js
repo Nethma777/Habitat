@@ -44,7 +44,7 @@ test('brings a decoration forward and stops at the top', () => {
 });
 test('an unknown id changes nothing', () => {
   for (const type of ['decoration/remove', 'decoration/update', 'decoration/copy', 'decoration/order', 'section/move', 'section/remove', 'section/update']) {
-    expect(pageReducer(page, { type, id: 'zz', changes: {}, toIndex: 0, direction: 'back' })).toEqual(page);
+    expect(pageReducer(page, { type, id: 'zz', changes: {}, toIndex: 0, direction: 'back' })).toBe(page);
   }
 });
 test('the starter page has the approved sections and some decoration', () => {

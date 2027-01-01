@@ -1,7 +1,9 @@
 const COPY_OFFSET = 20;
 
-const replace = (list, id, changes) => list.map((item) => (item.id === id ? { ...item, ...changes } : item));
-const without = (list, id) => list.filter((item) => item.id !== id);
+const has = (list, id) => list.some((item) => item.id === id);
+const replace = (list, id, changes) =>
+  has(list, id) ? list.map((item) => (item.id === id ? { ...item, ...changes } : item)) : list;
+const without = (list, id) => (has(list, id) ? list.filter((item) => item.id !== id) : list);
 
 function moveTo(list, id, toIndex) {
   const from = list.findIndex((item) => item.id === id);
@@ -42,6 +44,7 @@ export function pageReducer(page, action) {
       return withDecorations(without(decorations, action.id));
     case 'decoration/order': {
       const index = decorations.findIndex((item) => item.id === action.id);
+      if (index === -1) return page;
       return withDecorations(moveTo(decorations, action.id, index + (action.direction === 'forward' ? 1 : -1)));
     }
     default:
