@@ -1,0 +1,78 @@
+# 7. Decisions
+
+## Chosen by the project owner
+
+| Topic | Decision |
+|---|---|
+| Direction | A digital journal and habit tracker that replaces paper |
+| Purpose | Portfolio first, then launch |
+| Audience | 13 and over, focused on women in their 20s |
+| Saving | Account from the start |
+| Screens | Phone for daily use, laptop for decorating |
+| Scope | All suggested page types and customizing tools |
+| Order | Three releases |
+| Privacy | Strong standard privacy, where a forgotten password can be reset |
+| Look | Pastel bouquet, a pastel mix of blue watercolour and pressed garden |
+
+## Approaches considered
+
+### How a page works
+
+| Approach | Good | Not so good |
+|---|---|---|
+| **Sections plus a decoration layer (chosen)** | Counting stays reliable, works on phones, still feels personal | Sections snap into place |
+| Everything floats freely | Most freedom | Hardest to build, messy on phones |
+| Fixed layouts plus stickers | Quickest | People can't rearrange pages |
+
+### How private writing is stored
+
+| Approach | Good | Not so good |
+|---|---|---|
+| **Strong standard privacy (chosen)** | A forgotten password can be reset | The operator could technically reach the data |
+| Only the owner can read it | Most private | Losing the password and key loses the journal |
+
+Because of this choice, Habitat must never claim that nobody else could possibly read a journal.
+
+### Release order
+
+| Approach | Good | Not so good |
+|---|---|---|
+| **Three releases (chosen)** | Useful and beautiful early | Some pages arrive later |
+| Tracking first, beauty second | Fastest start | Lacks what attracts the audience |
+| One big release | Complete on day one | Slow, with problems found late |
+
+## Calls made while writing
+
+The owner approved these with the documents on 1 January 2027.
+
+| # | Call | Reason |
+|---|---|---|
+| 1 | On a phone, Daily view hides free decorations, and Page view shows them all | A narrow column can't keep every sticker in its place |
+| 2 | Release 1 has 6 page types, and the other 16 come in Release 2 | Follows the chosen release order. Calendar, gratitude and lists therefore wait. |
+| 3 | Soft blue, Garden letter, Cherry scrapbook and Night sky are extra themes | Proposed with the mockups, and people have different tastes |
+| 4 | Moods are great, good, okay and hard | "Hard" is kinder than "bad" |
+| 5 | No weight or calorie features | Safer for a young audience |
+| 6 | The AI summary and accountability partner from the first README are parked | They weren't part of the new direction |
+| 7 | Date of birth is checked but not stored | Keeps less private information |
+| 8 | Release 1 needs a connection, but protects unsaved changes | Full offline use is much more work |
+| 9 | Heat maps use one colour from light to strong | Mixed colours hide which days were better |
+| 10 | Number limits, such as 500 MB of photos and 60 stickers, are starting points | They can change after testing |
+
+## Left to the builder
+
+- Libraries for the page editor, writing and charts. Test a small editor with 100 decorations before choosing.
+- Folder structure, API details and test tools. Continue in JavaScript, as the prototype does.
+- Hosting, email and photo storage services, chosen by price and location near launch.
+
+## Still open
+
+None of these stop work on Release 1.
+
+1. Which country launches first? It affects age and privacy rules.
+2. Will Habitat stay free, or sell extras later?
+3. Who will draw or buy the final stickers and textures?
+4. Is "Habitat" free to use as a product name? Check before launch.
+
+## Next
+
+The build follows the [Release 1 roadmap](plans/release-1-roadmap.md), starting with a trial of the page editor.

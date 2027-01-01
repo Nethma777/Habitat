@@ -2,6 +2,8 @@
 
 This document describes what information Habitat stores and how it is connected. It is the plan for the PostgreSQL database.
 
+> This page explains the habit tracking part in detail. Journals, pages, moods, goals and the rest are in the [full data model](docs/05-diagrams.md#6-data-model).
+
 ## The Big Picture
 
 - One **user** has many **habits**.
@@ -27,9 +29,11 @@ erDiagram
         text unit
         text direction
         int target_value
+        text color
+        boolean suggestions_on
         date start_date
         date end_date
-        boolean is_archived
+        date archived_on
         timestamp created_at
     }
     ENTRIES {
@@ -66,10 +70,12 @@ The things a user wants to track.
 | type | text | `check` (done or not done) or `amount` (a number, like minutes) |
 | unit | text, optional | For `amount` habits, for example "minutes" or "glasses" |
 | direction | text, optional | For `amount` habits: `down` (less is better, like screen time) or `up` (more is better, like reading) |
-| target_value | integer, optional | The goal for the period, in the habit's unit |
+| target_value | integer, optional | The daily target, in the habit's unit |
 | start_date | date | When tracking begins |
 | end_date | date, optional | When the habit period ends (end of the week or month). Empty means ongoing |
-| is_archived | boolean | Hides a habit without deleting its history |
+| color | text | The petal colour used for this habit |
+| suggestions_on | boolean | Whether to suggest a "beat yesterday" target |
+| archived_on | date, optional | The day the habit was hidden. Its history is kept, and old heat maps still know it was active |
 | created_at | timestamp | When the habit was created |
 
 ### entries
@@ -110,18 +116,13 @@ From these two rows the app can work out: "Today you did 2h 55m, which is 5 minu
 - **Archive instead of delete.** Archiving a habit keeps the old progress charts intact.
 - **One flexible `entries` table.** Both tick habits and number habits use the same table, so the code stays simple.
 
-## Later Versions (Not in the MVP)
+## Later Versions
 
-These will be added when their features are built:
-
-- **habit_templates:** ready-made habit suggestions ("Walk 20 minutes", "Sleep before 11 PM")
-- **reminders:** gentle notifications for a habit
-- **rewards / garden:** progress points for the growing visual
-- **shared_with:** an optional accountability partner
+Reminder settings arrive in Release 3. The garden is worked out from entries, so it needs no table. Ready-made habits are part of the app, not the database.
 
 ## Decisions on Open Questions
 
 - **Past entries are allowed.** A user can log or edit an entry for any day up to today (not future days). The unique rule (one entry per habit per day) means logging a day that already exists updates it instead of creating a duplicate.
 - **The "beat yesterday" step is 1%.** For `amount` habits, the suggested target for the next day is 1% better than the last logged value. For a `down` habit (like screen time) it is 1% less, and for an `up` habit it is 1% more. Example: 180 minutes becomes about 178 minutes (180 x 0.99 = 178.2, rounded to the nearest minute). If the rounded number would be the same as yesterday's, the app uses at least a 1-minute step.
 - **If yesterday has no entry**, the app compares against the most recent earlier entry instead.
-- **Everything is stored in the same table.** Weekly and monthly goals live on the `habits` table (`start_date`, `end_date` and `target_value`), so there is no separate `goals` table. Tick habits and number habits also share the same `entries` table.
+- **Tick and number habits share one `entries` table.** Goals now have their own `goals` table, because a goal such as "Read one book" is not always a habit. A goal can link to a habit and count its days.
