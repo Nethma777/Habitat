@@ -1,6 +1,11 @@
+import { mkdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import pg from 'pg';
 import { createPool } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
+
+export const TEST_PHOTOS = join(tmpdir(), 'habitat-test-photos');
 
 // Every run starts with an empty test database. The real one is never touched.
 export default async function setup() {
@@ -17,4 +22,8 @@ export default async function setup() {
   const pool = createPool(process.env.TEST_DATABASE_URL);
   await migrate(pool);
   await pool.end();
+  const clear = () => rm(TEST_PHOTOS, { recursive: true, force: true });
+  await clear();
+  await mkdir(TEST_PHOTOS);
+  return clear;
 }

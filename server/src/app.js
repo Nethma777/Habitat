@@ -1,10 +1,12 @@
 import express from 'express';
 import { accountRoutes } from './accounts/routes.js';
 import { createSessions } from './accounts/sessions.js';
+import { createLimits } from './accounts/limits.js';
 import { journalRoutes } from './journals/routes.js';
+import { photoRoutes } from './photos/routes.js';
 import { trackingRoutes } from './tracking/routes.js';
 
-export function createApp({ pool, mailer, appUrl, secureCookies = false, limits }) {
+export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -17,7 +19,9 @@ export function createApp({ pool, mailer, appUrl, secureCookies = false, limits 
     next();
   });
   const sessions = createSessions({ pool, secureCookies });
-  // Pages can hold photos, so they may be large, but only for someone who is logged in.
+  app.use('/api/photos', sessions.requireUser);
+  app.use('/api', photoRoutes({ pool, photoStore, perUpload: createLimits(limits).perUpload, photoSpace: limits?.photoSpace }));
+  // Older pages hold their photos inside, so they may be large, but only for someone who is logged in.
   app.use(['/api/journals', '/api/pages'], sessions.requireUser, express.json({ limit: '12mb' }));
   app.use(express.json({ limit: '20kb' }));
 

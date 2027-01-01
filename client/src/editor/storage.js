@@ -1,4 +1,5 @@
 import { ART } from '../art/stickers.jsx';
+import { isDoc } from '../sections/writing.js';
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === 'string';
@@ -6,13 +7,13 @@ const isText = (value) => typeof value === 'string';
 const CONTENT = {
   habits: (content) => Array.isArray(content.habitIds),
   goals: (content) => Array.isArray(content.items) && content.items.every((i) => isObject(i) && isText(i.text)),
-  writing: (content) => isText(content.text),
+  writing: ({ text, doc, prompt }) => (doc === undefined ? isText(text) : isDoc(doc)) && (prompt === undefined || isText(prompt)),
   heatmap: (content) => ['month', 'year'].includes(content.period) && isText(content.show),
 };
 const isSection = (s) => isObject(s) && isText(s.id) && isText(s.title) && isObject(s.content) && Boolean(CONTENT[s.type]?.(s.content));
 
 const WORDS = ['note', 'label'];
-const isPhoto = ({ src, text }) => isText(text) && isText(src) && src.startsWith('data:image/');
+const isPhoto = ({ photoId, src, text }) => isText(text) && (src === undefined ? Number.isInteger(photoId) : isText(src) && src.startsWith('data:image/'));
 
 const isDecoration = (d) =>
   isObject(d) && isText(d.id) && isObject(d.content) &&

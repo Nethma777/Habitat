@@ -5,6 +5,7 @@ import { SCENES } from '../art/scenes.jsx';
 import { createStarterPage } from '../editor/page.js';
 import { isPage } from '../editor/storage.js';
 import { toServer } from '../editor/usePageSave.js';
+import { writeIn } from '../test-app.jsx';
 import Journals from './Journals.jsx';
 import { COLOUR_THEMES, THEMES } from '../theme/looks.js';
 import JournalCover from './JournalCover.jsx';
@@ -49,7 +50,7 @@ test('every theme has a cover, page art and valid new pages, and the server acce
   expect([...SERVER_THEMES].sort()).toEqual([...Object.keys(THEMES), ...Object.keys(COLOUR_THEMES)].sort());
   for (const theme of SERVER_THEMES) {
     for (const type of Object.values(PAGE_TYPES)) {
-      const page = type.create({ journal: { ...J, theme }, title: 'June' });
+      const page = type.create({ journal: { ...J, theme }, title: 'June', day: '2027-06-04' });
       expect(isPage(page)).toBe(true);
       expect(new Set(page.decorations.map((d) => d.id)).size).toBe(page.decorations.length);
     }
@@ -93,9 +94,9 @@ test('contents groups pages by month and opens one', async () => {
 
 test('next and previous turn the page, and words just typed are not lost', async () => {
   open('#/page/11');
-  const notes = await screen.findByLabelText('Notes');
+  const notes = await screen.findByRole('textbox', { name: 'Notes' });
   expect(await screen.findByRole('link', { name: 'Previous page: Ideas' })).toHaveAttribute('href', '#/page/10');
-  fireEvent.change(notes, { target: { value: 'half a thou' } });
+  writeIn(notes, 'half a thou');
   await userEvent.click(screen.getByRole('link', { name: 'Next page: Goals' }));
   await waitFor(() => expect(sent('GET /pages/12')).toHaveLength(1));
   await waitFor(() => expect(JSON.stringify(sent('PUT /pages/11'))).toContain('half a thou'));
@@ -108,12 +109,35 @@ test('a page is added from the gallery in the journal colours and opens', async 
   open('#/journal/3');
   await userEvent.click(await screen.findByRole('button', { name: 'Add a page' }));
   expect(screen.getByLabelText('Put it in')).toHaveValue('6');
-  await userEvent.click(screen.getByRole('button', { name: /^Month/ }));
+  await userEvent.click(screen.getByText('Month', { selector: 'strong' }));
   expect(await screen.findByText('Decorate')).toBeVisible();
   const [page] = sent('POST /journals/3/pages');
   expect(page).toMatchObject({ type: 'month', title: 'June', month: 6 });
   expect(page.content.style.colours).toBe('forest');
   expect(page.content.sections.find((s) => s.type === 'goals').content.items).toEqual([]);
+});
+
+test('a diary page from the gallery gets a day, and the day can be changed on the page', async () => {
+  const diary = { ...fullPage(11).page, type: 'diary', month: 3, date: '2027-03-01' };
+  server({ 'POST /journals/3/pages': [201, { page: diary }], 'GET /pages/11': [200, { page: diary }], 'PATCH /pages/11': [200, { page: diary }] });
+  open('#/journal/3');
+  await userEvent.click(await screen.findByRole('button', { name: 'Add a page' }));
+  fireEvent.change(screen.getByLabelText('Put it in'), { target: { value: '3' } });
+  await userEvent.click(screen.getByText('Diary', { selector: 'strong' }));
+  const day = await screen.findByLabelText('Day');
+  expect(sent('POST /journals/3/pages')[0]).toMatchObject({ type: 'diary', title: 'Dear diary', month: 3, date: '2027-03-01' });
+  expect(screen.getByText('Monday 1 March 2027')).toBeVisible();
+  fireEvent.change(day, { target: { value: '0002-03-08' } }); // a year still being typed
+  fireEvent.change(day, { target: { value: '2027-03-08' } });
+  await waitFor(() => expect(sent('PATCH /pages/11')).toEqual([{ date: '2027-03-08' }]));
+  await waitFor(() => expect(sent('GET /pages/11')).toHaveLength(2));
+});
+test('contents shows the day of a diary page, and Organize does not offer another month', async () => {
+  server({ 'GET /journals/3': [200, { journal: J, pages: [P(20, 'Dear diary', 6, { type: 'diary', date: '2027-06-04' }), P(21, '5 June', 6, { type: 'diary', date: '2027-06-05' })], bin: [] }] });
+  open('#/journal/3');
+  expect((await screen.findAllByRole('link', { name: /June|diary/ })).map((a) => a.textContent)).toEqual(['4 June Dear diary', '5 June']);
+  await userEvent.click(screen.getByText('Organize'));
+  expect(screen.queryByLabelText('Place of Dear diary')).toBeNull();
 });
 
 test('pages can be renamed, moved, copied and removed', async () => {

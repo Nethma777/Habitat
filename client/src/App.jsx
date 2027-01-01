@@ -17,11 +17,11 @@ import { useToday } from './tracking/useToday.js';
 
 const ZOOM = { min: 1, max: 3, step: 0.5 };
 
-const isTextField = (element) => element.matches?.('textarea, input:not([type=checkbox], [type=radio])');
+const isTextField = (element) => Boolean(element.closest?.('textarea, input:not([type=checkbox], [type=radio]), [contenteditable=true]'));
 
 // `saved` is the page as the server has it: its id, version and page.
 // `goalMonth` has the first and last day of a month page, whose goals come from `tracking`.
-export default function App({ userId, saved, today: fixedToday, tracking, goalMonth = null, calendar = null, account, nav }) {
+export default function App({ userId, saved, today: fixedToday, tracking, goalMonth = null, calendar = null, date = null, account, nav }) {
   const today = useToday(fixedToday);
   const [start] = useState(() => startFrom(userId, saved));
   const [history, setHistory] = useState(() => createHistory(start.page));
@@ -94,6 +94,7 @@ export default function App({ userId, saved, today: fixedToday, tracking, goalMo
     tracking,
     today,
     goalMonth,
+    date, // the day of a diary page
     calendar, // the year and month of this page, for heat maps
     // A tick changes here. A number needs a place to type it, so its day opens.
     onToggle: (habit, date) => (habit.type === 'amount' ? go(`/day/${date}`) : tracking.tick(habit, date)),

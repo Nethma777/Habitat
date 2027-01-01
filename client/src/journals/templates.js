@@ -1,5 +1,6 @@
 import { ART } from '../art/stickers.jsx';
 import { createSection } from '../editor/page.js';
+import { promptFor } from '../sections/prompts.js';
 import { sceneOf } from '../art/scenes.jsx';
 import { themeStyle } from '../theme/looks.js';
 
@@ -24,6 +25,28 @@ export const PAGE_TYPES = {
       return page(journal, title, [section('habits', 'habits'), section('goals', 'goals'), section('writing', 'notes')], [
         put(side, 655, 95, 0.93, 24), put(small, 532, 128, 0.7, -10), put(main, 588, 48, 1.05, 8),
       ]);
+    },
+  },
+  diary: {
+    name: 'Diary',
+    about: 'A day, with a question to start',
+    create: ({ journal, title, day }) => {
+      const [side, , small, , main] = stickersFor(journal);
+      return page(journal, title, [
+        section('writing', 'day', { title: 'My day', width: 'full', content: { text: '', prompt: promptFor(day) } }),
+        section('writing', 'good', { title: 'Small good things' }), section('writing', 'tomorrow', { title: 'Tomorrow' }),
+      ], [put(side, 655, 70, 0.9, 18), put(main, 575, 60, 0.9, -6), put(small, 700, 190, 0.6, 12)]);
+    },
+  },
+  mood: {
+    name: 'Moods',
+    about: 'How each day felt',
+    create: ({ journal, title }) => {
+      const [, side, small, second] = stickersFor(journal);
+      return page(journal, title, [
+        section('heatmap', 'mood', { title: 'How I felt', content: { period: 'month', show: 'mood' } }),
+        section('writing', 'smile', { title: 'What made me smile' }), section('writing', 'hard', { title: 'What was hard' }),
+      ], [put(second, 590, 60, 1, -8), put(side, 680, 70, 0.85, 20), put(small, 540, 150, 0.65, 10)]);
     },
   },
   habits: {
@@ -85,4 +108,4 @@ export const PAGE_TYPES = {
 };
 
 export const titleFor = (type, month, journal) =>
-  ({ cover: journal.name, month: month ? MONTHS[month - 1] : 'This month', progress: month ? `My ${MONTHS[month - 1]}` : 'My days', year: String(journal.year), blank: 'New page' })[type] ?? PAGE_TYPES[type].name;
+  ({ cover: journal.name, month: month ? MONTHS[month - 1] : 'This month', progress: month ? `My ${MONTHS[month - 1]}` : 'My days', year: String(journal.year), blank: 'New page', diary: 'Dear diary', mood: 'My moods' })[type] ?? PAGE_TYPES[type].name;

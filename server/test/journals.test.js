@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { person, setup } from './helpers.js';
 
-const { pool, browser } = setup();
+const { pool, photoStore, browser } = setup();
 afterAll(() => pool.end());
 
 const JOURNAL = { name: 'My 2027', year: 2027, cover: 'bouquet', theme: 'bluebell' };
@@ -148,7 +148,7 @@ test('after 30 days the bin no longer shows a page, and cleaning deletes it', as
   }
   expect((await contents(b, id)).bin.map((p) => [p.title, p.daysLeft])).toEqual([['Recent', 1]]);
   expect((await b.post(`/api/pages/${old.id}/restore`)).status).toBe(404);
-  await tidyUp(pool);
+  await tidyUp(pool, photoStore);
   expect((await pool.query('SELECT title FROM pages WHERE journal_id = $1', [id])).rows).toEqual([{ title: 'Recent' }]);
 });
 

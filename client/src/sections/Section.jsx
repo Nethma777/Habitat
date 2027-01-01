@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { GoalLine } from '../today/Goals.jsx';
 import HeatMap from '../progress/HeatMap.jsx';
 import { daysOf, readable } from '../progress/progress.js';
 import { amountWords, formatDay, isLogged, lastDays, monthOf, weekdayLetter } from '../tracking/tracking.js';
 import DraftText from './DraftText.jsx';
+import { nextPrompt } from './prompts.js';
+import RichText from './RichText.jsx';
+import { docOf, withDoc } from './writing.js';
 import { newId } from '../editor/newId.js';
 
 // A month in parts that fit the page: two halves, or weeks on a phone.
@@ -128,16 +131,71 @@ function Goals({ section, onChange, tracking, goalMonth }) {
   );
 }
 
-function Writing({ section, onChange }) {
+// The writing tools are large, so they arrive after the page is already on screen.
+// If the connection drops before that, the words can still be read.
+const ReadOnly = ({ doc }) => (
+  <>
+    <RichText doc={doc} />
+    <p className="form-error" role="alert">The writing tools could not load. Check your connection, then refresh to write here.</p>
+  </>
+);
+const RichEditor = lazy(() => import('./RichEditor.jsx').catch(() => ({ default: ReadOnly })));
+
+// A question above the writing. It can be changed, skipped for another one, or removed.
+function Prompt({ prompt, still, onChange, onRemove }) {
+  if (still) return <p className="prompt-words">{prompt}</p>;
   return (
-    <DraftText
-      multiline
-      className="writing"
-      aria-label={section.title}
-      placeholder="Write anything"
-      value={section.content.text}
-      onCommit={(text) => onChange({ content: { text } })}
-    />
+    <div className="prompt">
+      <DraftText
+        multiline
+        wholeOnly
+        rows={1}
+        maxLength={300}
+        className="prompt-words"
+        aria-label="Question"
+        value={prompt}
+        onCommit={(text) => {
+          const next = text.trim();
+          if (next && next !== prompt) onChange(next);
+          return next || prompt;
+        }}
+      />
+      <div className="prompt-buttons">
+        <button type="button" onClick={() => onChange(nextPrompt(prompt))}>Another question</button>
+        <button type="button" onClick={onRemove}>Remove question</button>
+      </div>
+    </div>
+  );
+}
+
+function Writing({ section: { title, content }, still, onChange }) {
+  const doc = useMemo(() => docOf(content), [content.doc, content.text]);
+  const now = useRef(content);
+  now.current = content;
+  const change = (next) => {
+    now.current = next;
+    onChange({ content: next });
+  };
+  const { prompt } = content;
+  return (
+    <>
+      {prompt !== undefined && (
+        <Prompt
+          prompt={prompt}
+          still={still}
+          onChange={(next) => change({ ...now.current, prompt: next })}
+          onRemove={() => {
+            const { prompt: removed, ...rest } = now.current;
+            change(rest);
+          }}
+        />
+      )}
+      {still ? <RichText doc={doc} /> : (
+        <Suspense fallback={<RichText doc={doc} />}>
+          <RichEditor label={title} doc={doc} onCommit={(next) => change(withDoc(now.current, next))} />
+        </Suspense>
+      )}
+    </>
   );
 }
 

@@ -137,14 +137,25 @@ test('an unfinished goal from last month can be brought along', async () => {
   expect(await screen.findByLabelText('Paint')).not.toBeChecked();
   expect(screen.queryByText(/Still open/)).toBeNull();
 });
-test('writing opens the page of the day, or makes it once', async () => {
-  answers['GET /journals/3'] = [200, { journal: J, pages: [], bin: [] }];
+test('writing makes a diary page for the day', async () => {
+  answers['GET /pages'] = [200, { pages: [] }];
   answers['POST /journals/3/pages'] = [201, { page: { id: 40 } }];
   answers['GET /pages/40'] = [404, { error: 'Not here.' }];
   await open();
   await userEvent.click(screen.getByText('Write about today'));
   await waitFor(() => expect(window.location.hash).toBe('#/page/40'));
-  expect(sent('POST /journals/3/pages')[0]).toMatchObject({ type: 'blank', title: '4 June', month: 6 });
+  const [page] = sent('POST /journals/3/pages');
+  expect(page).toMatchObject({ type: 'diary', title: 'Dear diary', month: 6, date: '2027-06-04' });
+  expect(page.content.sections[0].content.prompt).toMatch(/\?$/);
+});
+test('a day shows what is already written, and can have another page', async () => {
+  answers['GET /pages'] = [200, { pages: [{ id: 41, title: 'Dear diary' }] }];
+  answers['POST /journals/3/pages'] = [201, { page: { id: 42 } }];
+  answers['GET /pages/42'] = [404, { error: 'Not here.' }];
+  await open();
+  expect(await screen.findByRole('link', { name: 'Dear diary' })).toHaveAttribute('href', '#/page/41');
+  await userEvent.click(screen.getByText('Write another page'));
+  await waitFor(() => expect(sent('POST /journals/3/pages')[0]?.title).toBe('Dear diary 2'));
 });
 test('habits can be changed, hidden and deleted only after asking', async () => {
   answers['PATCH /habits/1'] = [200, { habit: READ }];

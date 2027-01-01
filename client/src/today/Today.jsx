@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { api } from '../accounts/api.js';
-import { toServer } from '../editor/usePageSave.js';
 import { Bar, Title, Waiting } from '../journals/Parts.jsx';
-import { PAGE_TYPES } from '../journals/templates.js';
+import { addPage } from '../journals/addPage.js';
 import { useLoad } from '../journals/useLoad.js';
-import { go } from '../journals/useRoute.js';
 import RecapOffer from '../progress/RecapOffer.jsx';
-import { addDays, formatDay, formatLongDay } from '../tracking/tracking.js';
+import { addDays, formatLongDay } from '../tracking/tracking.js';
 import Goals from './Goals.jsx';
 import HabitDay from './HabitDay.jsx';
 import HabitForm, { NEW_HABIT, READY_MADE } from './HabitForm.jsx';
@@ -22,15 +19,35 @@ export function SaveStatus({ tracking: { status, problem, clearProblem } }) {
   );
 }
 
-// Opens the notes page of a day, or makes it in the journal of that year.
-async function writeAbout(day, journals) {
-  const [year, month] = day.split('-').map(Number);
-  const journal = journals.find((j) => j.year === year) ?? journals[0];
-  const title = formatDay(day);
-  const { pages } = await api('GET', `/journals/${journal.id}`);
-  const made = pages.find((page) => page.type === 'blank' && page.month === month && page.title === title)
-    ?? (await api('POST', `/journals/${journal.id}/pages`, { type: 'blank', month, ...toServer(PAGE_TYPES.blank.create({ journal, title })) })).page;
-  go(`/page/${made.id}`);
+// The diary pages of a day, and a way to write another one in the journal of that year.
+function Write({ day, isToday, journals }) {
+  const { data, problem: listProblem } = useLoad(`/pages?date=${day}`);
+  const [problem, setProblem] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const pages = data?.pages ?? [];
+  const waiting = busy || (!data && !listProblem); // first see what is already written
+  const write = async () => {
+    if (waiting) return;
+    setBusy(true);
+    setProblem(null);
+    const journal = journals.find((j) => j.year === Number(day.slice(0, 4))) ?? journals[0];
+    try {
+      await addPage({ journal, type: 'diary', day, title: pages.length ? `Dear diary ${pages.length + 1}` : undefined });
+    } catch (error) {
+      setProblem(error.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="today-part" aria-labelledby="write-title">
+      <h2 id="write-title">Write</h2>
+      {problem && <p className="form-error" role="alert">{problem}</p>}
+      {pages.length > 0 && <ul className="day-pages">{pages.map((page) => <li key={page.id}><a href={`#/page/${page.id}`}>{page.title}</a></li>)}</ul>}
+      {journals.length ? (
+        <button type="button" className="add-button" aria-disabled={waiting} onClick={write}>{pages.length ? 'Write another page' : isToday ? 'Write about today' : 'Write about this day'}</button>
+      ) : <a className="add-button" href="#/journals">Make your first journal</a>}
+    </section>
+  );
 }
 
 function Habits({ day, tracking }) {
@@ -69,8 +86,6 @@ export function ReadyMade({ onPick, without = [] }) {
 
 export default function Today({ day, today, tracking, account, recaps }) {
   const { data, problem: listProblem, reload } = useLoad('/journals');
-  const [problem, setProblem] = useState(null);
-  const [busy, setBusy] = useState(false);
   const { need } = tracking;
   const isToday = day === today;
   useEffect(() => { need(addDays(day, -31), day); }, [need, day]);
@@ -79,17 +94,6 @@ export default function Today({ day, today, tracking, account, recaps }) {
     return <Waiting account={account} problem={tracking.loadProblem ?? listProblem} onRetry={() => { tracking.reload(); reload(); }} />;
   }
   const journals = data.journals.filter((journal) => !journal.isArchived);
-  const write = async () => {
-    if (busy) return;
-    setBusy(true);
-    setProblem(null);
-    try {
-      await writeAbout(day, journals);
-    } catch (error) {
-      setProblem(error.message);
-      setBusy(false);
-    }
-  };
   return (
     <>
       <Bar account={account} at="today" status={tracking.status} />
@@ -109,13 +113,7 @@ export default function Today({ day, today, tracking, account, recaps }) {
           </div>
           <div>
             <Goals day={day} tracking={tracking} />
-            <section className="today-part" aria-labelledby="write-title">
-              <h2 id="write-title">Write</h2>
-              {problem && <p className="form-error" role="alert">{problem}</p>}
-              {journals.length ? (
-                <button type="button" className="add-button" aria-disabled={busy} onClick={write}>{isToday ? 'Write about today' : 'Write about this day'}</button>
-              ) : <a className="add-button" href="#/journals">Make your first journal</a>}
-            </section>
+            <Write key={`write ${day}`} day={day} isToday={isToday} journals={journals} />
           </div>
         </div>
       </Sheet>

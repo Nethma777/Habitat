@@ -196,6 +196,9 @@ erDiagram
         int user_id FK
         text storage_key
         int bytes
+        int width
+        int height
+        timestamp unused_since
     }
     HABITS {
         int id PK
@@ -265,7 +268,9 @@ erDiagram
 - One entry per `habit_id` and `entry_date`. One mood per `user_id` and `mood_date`.
 - Deleting a person deletes everything they own. Deleting a habit deletes its entries. Its linked goals stay, but stop counting.
 - `content` holds a page's style, sections and decorations together, because a page is always opened and saved as a whole. Until photo storage arrives in step 6, photos are inside it too.
-- `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages.
+- `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages, whose month always matches it.
+- A page stores only the number of a photo. `unused_since` is set while no page shows the photo, and after 7 days it is deleted.
+- Writing is stored as a tree of known parts (lines, headings, lists, bold and italic), never as web page code.
 - `carried_from` is the older goal this one was copied from. A goal can be brought along only once.
 - `completed_at` is only for goals ticked by hand. Linked goals are calculated.
 - `recaps_seen` on users is the day up to which finished periods were already offered.

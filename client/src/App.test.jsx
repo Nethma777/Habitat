@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { stubServer, TestApp } from './test-app.jsx';
+import { stubServer, TestApp, writeIn } from './test-app.jsx';
 import { createStarterPage } from './editor/page.js';
 
 beforeEach(() => stubServer());
@@ -26,7 +26,8 @@ test('typing never moves or deletes the selected sticker', async () => {
   await userEvent.click(screen.getByText('Decorate'));
   flower().focus();
   const before = flower().style.left;
-  await userEvent.click(screen.getByLabelText('Notes'));
+  const notes = await screen.findByRole('textbox', { name: 'Notes' });
+  act(() => notes.focus());
   await userEvent.keyboard('{Delete}{ArrowRight}');
   expect(flower().style.left).toBe(before);
 });
@@ -71,7 +72,7 @@ test('the page stays tall enough for its lowest sticker', () => {
 });
 test('words typed just before closing are saved', async () => {
   render(<TestApp />);
-  fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'last thought' } });
+  writeIn(await screen.findByRole('textbox', { name: 'Notes' }), 'last thought');
   expect(screen.getByText('Saving')).toBeInTheDocument();
   act(() => window.dispatchEvent(new Event('pagehide')));
   expect(fetch.mock.calls.at(-1)[1].body).toContain('last thought');

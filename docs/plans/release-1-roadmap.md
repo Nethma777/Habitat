@@ -14,11 +14,13 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 
 **Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but text size has no control on the account screen yet. Time zone and first day of week got theirs in step 4.
 
-**Left from step 3:** diary and mood pages join the gallery in step 6. Photos are kept inside the page until they get private storage in step 6.
+**Left from step 3:** diary and mood pages were to join the gallery in step 6. Both are done, and so is private storage for photos. Photos added before step 6 stay inside their page and still open.
 
-**Left from step 4:** a page shows all active habits, with no way yet to choose only some (step 6). Changing the first day of the week changes calendars at once, but only new weekly goals.
+**Left from step 4:** a page shows all active habits. Choosing only some came in step 6. Changing the first day of the week changes calendars at once, but only new weekly goals.
 
 **Left from step 5:** a period older than the last one is found by stepping back with the links, with no list of all recaps.
+
+**Left from step 6:** text size still has no control on the account screen. Deleting an account in step 7 must also delete its photo files. Changing a theme keeps the stickers already on the page.
 
 ## Why this order
 

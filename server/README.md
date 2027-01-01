@@ -21,9 +21,18 @@ To stop the database, run `docker compose --env-file server/.env stop`. The acco
 
 `npm --prefix server test` uses a separate database whose name ends in `_test`, and empties it every time.
 
+## Photos
+
+Photos are kept as files in `server/photos`, which Git ignores. Set `PHOTO_FOLDER` to keep them somewhere else. The database only remembers whose they are, so a backup needs both.
+
+- A photo is drawn again when it arrives. This removes hidden details, such as the place, and limits the longest side to 2000 px.
+- Only its owner can open it, and only while logged in.
+- Once no page uses it for 7 days, it is deleted. Pages in the bin still count as using it.
+
 ## Before it goes online
 
 - Use HTTPS in `APP_URL`, which also makes the cookie HTTPS-only.
 - Tell Express about the hosting company's proxy, so the limit on wrong tries counts each visitor separately.
 - Use a real email service.
-- Limit how much one account can store.
+- Put photos in private storage that is backed up. `src/photos/store.js` is the only file to change.
+- Each account can store 500 MB of photos. Limit its other content too, such as the number of pages.

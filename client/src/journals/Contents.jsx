@@ -8,6 +8,7 @@ import Gallery, { MonthOptions, readMonth } from './Gallery.jsx';
 import JournalCover from './JournalCover.jsx';
 import JournalForm from './JournalForm.jsx';
 import { AskFirst, Bar, Title, Waiting } from './Parts.jsx';
+import { formatDay } from '../tracking/tracking.js';
 import { MONTHS } from './templates.js';
 import { useLoad } from './useLoad.js';
 import { go } from './useRoute.js';
@@ -59,7 +60,9 @@ function OrganizeRow({ page, index, count, journals, act }) {
           return next;
         }}
       />
-      <select aria-label={`Place of ${title}`} value={page.month ?? ''} onChange={(event) => change({ month: readMonth(event) })}><MonthOptions /></select>
+      {page.date
+        ? <span className="organize-day" title="Open the page to change its day">{formatDay(page.date)}</span>
+        : <select aria-label={`Place of ${title}`} value={page.month ?? ''} onChange={(event) => change({ month: readMonth(event) })}><MonthOptions /></select>}
       {journals.length > 1 && (
         <select aria-label={`Journal of ${title}`} value={page.journalId} onChange={(event) => change({ journalId: Number(event.target.value) })}>
           {journals.map((journal) => <option key={journal.id} value={journal.id}>{journal.name}</option>)}
@@ -156,7 +159,7 @@ export default function Contents({ id, today, account }) {
                 panel === 'organize' ? (
                   <OrganizeRow key={page.id} page={page} index={index} count={group.pages.length} journals={all.data?.journals ?? []} act={act} />
                 ) : (
-                  <li key={page.id}><a href={`#/page/${page.id}`}>{page.title}</a></li>
+                  <li key={page.id}><a href={`#/page/${page.id}`}>{page.date && formatDay(page.date) !== page.title && <small>{formatDay(page.date)} </small>}{page.title}</a></li>
                 ),
               )}
             </ol>

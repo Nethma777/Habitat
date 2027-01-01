@@ -4,6 +4,8 @@ import { themeStyle } from '../theme/looks.js';
 import Toolbox from './Toolbox.jsx';
 import { createStarterPage } from './page.js';
 
+beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ space: { used: 1e6, limit: 500 * 1024 * 1024 } }), { status: 200 }))));
+afterEach(() => vi.unstubAllGlobals());
 const show = () => {
   const onAction = vi.fn();
   render(<Toolbox page={createStarterPage('June')} onAction={onAction} />);
@@ -137,4 +139,52 @@ test('a heat map can be added, and told what to show', async () => {
   expect(last(onAction)).toEqual({ type: 'section/update', id: 'm', changes: { content: { period: 'month', show: '7' } } });
   await userEvent.selectOptions(screen.getByLabelText('My days covers'), 'A year');
   expect(last(onAction)).toEqual({ type: 'section/update', id: 'm', changes: { content: { period: 'year', show: 'all' } } });
+});
+test('a photo goes to private storage, and the page keeps its number', async () => {
+  const space = { used: 450 * 1024 * 1024, limit: 500 * 1024 * 1024 };
+  fetch.mockImplementation(async (url, { method }) => new Response(JSON.stringify(method === 'POST' ? { photo: { id: 12, width: 2000, height: 1000 }, space } : { space: { ...space, used: 0 } }), { status: 200 }));
+  const onAction = show();
+  await open('Photos');
+  expect(await screen.findByText('0 of 500 MB used')).toBeVisible();
+  const file = new File(['x'], 'IMG_1.HEIC', { type: '' }); // some computers give this kind no type
+  fireEvent.change(screen.getByLabelText('Choose a photo'), { target: { files: [file] } });
+  expect(await screen.findByText(/nearly full/)).toBeVisible();
+  expect(last(onAction).decoration).toMatchObject({ kind: 'photo', width: 240, height: 154, content: { photoId: 12, text: '' } });
+  expect(fetch.mock.lastCall).toEqual(['/api/photos', expect.objectContaining({ method: 'POST', body: file })]);
+});
+test('stickers can be found by name, kind or another word', async () => {
+  show();
+  const found = () => screen.getAllByRole('button', { name: /^Add [A-Z]/ }).map((b) => b.getAttribute('aria-label'));
+  const search = screen.getByLabelText('Search stickers');
+  await userEvent.type(search, 'Coff');
+  expect(found()).toEqual(['Add Cup', 'Add Iced drink']);
+  await userEvent.clear(search);
+  await userEvent.type(search, 'pink flower');
+  expect(found()).toEqual(['Add Blush flower', 'Add Blush daisy', 'Add Blush tulip']);
+  await userEvent.clear(search);
+  await userEvent.type(search, 'zebra');
+  expect(screen.getByText(/Nothing called "zebra"/)).toBeVisible();
+});
+test('a habits section can show only some habits', async () => {
+  const onAction = vi.fn();
+  const page = createStarterPage('June');
+  page.sections = [{ id: 'h', type: 'habits', title: 'Habits', width: 'full', content: { habitIds: [] } }];
+  const habits = [{ id: 1, name: 'Read' }, { id: 2, name: 'Water' }, { id: 3, name: 'Old', isArchived: true }];
+  const { rerender } = render(<Toolbox page={page} habits={habits} onAction={onAction} />);
+  await open('Sections');
+  await userEvent.click(screen.getByText('Shows all habits'));
+  expect(screen.queryByLabelText('Old')).toBeNull();
+  await userEvent.click(screen.getByLabelText('Water'));
+  expect(last(onAction)).toEqual({ type: 'section/update', id: 'h', changes: { content: { habitIds: ['1'] } } });
+  rerender(<Toolbox page={{ ...page, sections: [{ ...page.sections[0], content: { habitIds: ['1'] } }] }} habits={habits} onAction={onAction} />);
+  expect(screen.getByText('Shows 1 of 2 habits')).toBeVisible();
+  expect(screen.getByLabelText('Read')).toBeDisabled(); // a section always shows something
+  await userEvent.click(screen.getByLabelText('Water'));
+  expect(last(onAction).changes.content.habitIds).toEqual([]); // all again, and new habits join by themselves
+});
+test('a question can be added to writing', async () => {
+  const onAction = show();
+  await open('Sections');
+  await press('Add a question to Notes');
+  expect(last(onAction).changes.content).toEqual({ text: 'Slow morning, good coffee, finished chapter six.', prompt: expect.stringMatching(/\?$/) });
 });

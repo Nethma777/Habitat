@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../accounts/api.js';
 import { NOTES } from '../art/notes.js';
+import { findArt } from '../art/search.js';
 import { ART } from '../art/stickers.jsx';
 import DraftText from '../sections/DraftText.jsx';
+import { PROMPTS } from '../sections/prompts.js';
+import { wordsOf } from '../sections/writing.js';
 import { newId } from './newId.js';
 import { COLOUR_THEMES, lookOf, PAGE_FONTS, PAPERS, papersFor, THEMES, themeStyle, TITLE_FONTS } from '../theme/looks.js';
 import Icon from './icons.jsx';
-import { readPhoto } from './photos.js';
+import { PHOTO_TYPES, sendPhoto, spaceWords } from './photos.js';
 import { createSection, PAGE_WIDTH } from './page.js';
 
 const DROP_Y = 420;
@@ -17,15 +21,16 @@ const place = (kind, asset, width, height, content = {}) => ({
 
 // What would be lost with a section. Habits lose nothing, because their history lives elsewhere.
 function lossOf({ type, content }) {
-  if (type === 'writing' && content.text.trim()) return 'writing';
+  if (type === 'writing' && wordsOf(content)) return 'writing';
   if (type === 'goals' && content.items.length) return 'goals';
   return null;
 }
 
 function ArtButtons({ kind, onAction }) {
-  const items = Object.entries(ART).filter(([, art]) => art.kind === kind);
+  const [wanted, setWanted] = useState('');
+  const items = findArt(kind, wanted);
   const groups = [...new Set(items.map(([, art]) => art.group))];
-  return groups.map((group) => (
+  const list = groups.map((group) => (
     <div key={group}>
       {groups.length > 1 && <h3>{group}</h3>}
       <div className={`art-grid art-${kind} group-${group.toLowerCase()}`}>
@@ -39,6 +44,17 @@ function ArtButtons({ kind, onAction }) {
       </div>
     </div>
   ));
+  const names = { sticker: 'stickers', tape: 'tape', piece: 'extras' }[kind];
+  return (
+    <>
+      <label className="art-search">
+        <Icon name="search" />
+        <input type="search" aria-label={`Search ${names}`} placeholder={`Search ${names}`} value={wanted} onChange={(event) => setWanted(event.target.value)} />
+      </label>
+      <p className="sr-only" aria-live="polite">{wanted.trim() && `${items.length} found`}</p>
+      {items.length ? list : <p>Nothing called "{wanted.trim()}". Try another word, like {{ sticker: 'flower, coffee or night', tape: 'dots, hearts or blue', piece: 'torn, line or good' }[kind]}.</p>}
+    </>
+  );
 }
 
 function NoteButtons({ onAction }) {
@@ -61,6 +77,12 @@ function NoteButtons({ onAction }) {
 function PhotoPicker({ onAction }) {
   const [problem, setProblem] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [space, setSpace] = useState(null);
+  useEffect(() => {
+    let isOpen = true;
+    api('GET', '/photos').then((answer) => isOpen && setSpace(answer?.space ?? null), () => {}); // without an answer, adding a photo still says what is wrong
+    return () => { isOpen = false; };
+  }, []);
   const choose = async (event) => {
     const input = event.target;
     const [file] = input.files;
@@ -68,9 +90,10 @@ function PhotoPicker({ onAction }) {
     setProblem(null);
     setBusy(true);
     try {
-      const { src, width, height } = await readPhoto(file);
+      const { photo: { id, width, height }, space: left } = await sendPhoto(file);
+      setSpace(left);
       const shown = 240;
-      onAction(place('photo', 'polaroid', shown, Math.round((shown * height) / width) + 34, { src, text: '' }));
+      onAction(place('photo', 'polaroid', shown, Math.round((shown * height) / width) + 34, { photoId: id, text: '' }));
     } catch (error) {
       setProblem(error.message);
     } finally {
@@ -81,12 +104,25 @@ function PhotoPicker({ onAction }) {
   return (
     <>
       <label className="photo-pick">
-        {busy ? 'Opening your photo' : 'Choose a photo'}
-        <input type="file" accept="image/*" aria-label="Choose a photo" disabled={busy} onChange={choose} />
+        {busy ? 'Adding your photo' : 'Choose a photo'}
+        <input type="file" accept={PHOTO_TYPES} aria-label="Choose a photo" disabled={busy} onChange={choose} />
       </label>
       {problem && <p role="alert" className="problem">{problem}</p>}
-      <p className="small">Photos stay on this device. Select one on the page to change its frame or add a caption.</p>
+      {space && <PhotoSpace space={space} />}
+      <p className="small">Only you can see your photos. Hidden details, like where a photo was taken, are removed.</p>
+      <p className="small">Select a photo on the page to change its frame or add a caption.</p>
     </>
+  );
+}
+
+function PhotoSpace({ space }) {
+  const { words, isNearlyFull } = spaceWords(space);
+  return (
+    <div className="photo-space">
+      <div className="goal-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (space.used / space.limit) * 100)}%` }} /></div>
+      <p className="small">{words}</p>
+      {isNearlyFull && <p role="status">Your photo space is nearly full. Delete photos or pages you no longer need. The space comes back after a week.</p>}
+    </div>
   );
 }
 
@@ -163,6 +199,10 @@ function SectionRow({ section, habits, index, count, onAction }) {
         {act(`Make ${title} ${other} width`, other === 'full' ? 'widen' : 'narrow', () => onAction({ type: 'section/update', id, changes: { width: other } }))}
         {act(`Remove ${title}`, 'remove', () => (loss ? setAsking(true) : remove()))}
       </div>
+      {section.type === 'habits' && habits.length > 0 && <HabitChoices section={section} habits={habits} onAction={onAction} />}
+      {section.type === 'writing' && section.content.prompt === undefined && (
+        <button type="button" className="section-extra" aria-label={`Add a question to ${title}`} onClick={() => onAction({ type: 'section/update', id, changes: { content: { ...section.content, prompt: PROMPTS[index % PROMPTS.length] } } })}>Add a question</button>
+      )}
       {section.type === 'heatmap' && <MapChoices section={section} habits={habits} onAction={onAction} />}
       {asking && (
         <div role="dialog" aria-label={question} className="ask" onKeyDown={(e) => e.key === 'Escape' && setAsking(false)}>
@@ -186,6 +226,31 @@ function CrowdButton({ onAction }) {
     }
   };
   return <button type="button" onClick={crowd}>Add 100 decorations</button>;
+}
+
+// Which habits a section shows. An empty list means all of them, so a new habit appears by itself.
+function HabitChoices({ section: { id, title, content }, habits, onAction }) {
+  const active = habits.filter((habit) => !habit.isArchived);
+  const all = active.map((habit) => String(habit.id));
+  const known = content.habitIds.filter((habitId) => all.includes(habitId));
+  const chosen = known.length ? known : all;
+  const switchOne = (habitId) => {
+    const next = all.filter((other) => (other === habitId ? !chosen.includes(other) : chosen.includes(other)));
+    onAction({ type: 'section/update', id, changes: { content: { ...content, habitIds: next.length === all.length ? [] : next } } });
+  };
+  if (!active.length) return null;
+  return (
+    <details className="habit-choices">
+      <summary>{chosen.length === all.length ? 'Shows all habits' : `Shows ${chosen.length} of ${all.length} habits`}</summary>
+      <fieldset>
+        <legend className="sr-only">Habits in {title}</legend>
+        {active.map((habit) => {
+          const on = chosen.includes(String(habit.id));
+          return <label key={habit.id}><input type="checkbox" checked={on} disabled={on && chosen.length === 1} onChange={() => switchOne(String(habit.id))} />{habit.name}</label>;
+        })}
+      </fieldset>
+    </details>
+  );
 }
 
 // What a heat map shows, and for how long.

@@ -1,12 +1,13 @@
-// Sends one request to the server. Throws an error with a message people can read.
+// Sends one request to the server. A file goes as it is, anything else as JSON. Throws an error with a message people can read.
 export async function api(method, path, body) {
   let response;
+  const isFile = body instanceof Blob;
   try {
     response = await fetch(`/api${path}`, {
       method,
       credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body && JSON.stringify(body),
+      headers: body ? { 'Content-Type': isFile ? 'application/octet-stream' : 'application/json' } : {},
+      body: isFile ? body : body && JSON.stringify(body),
     });
   } catch {
     response = null;

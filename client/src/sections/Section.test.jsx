@@ -1,5 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { writeIn } from '../test-app.jsx';
+import { PROMPTS } from './prompts.js';
+import { MOST_CHARACTERS } from './RichEditor.jsx';
 import Section from './Section.jsx';
 
 const tracking = { habits: [{ id: 1, name: 'Read', color: 'lilac', type: 'check' }, { id: 2, name: 'Water', color: 'teal', type: 'amount', unit: 'glasses' }, { id: 3, name: 'Old', color: 'blue', type: 'check', isArchived: true, archivedOn: '2027-01-01' }],
@@ -33,20 +36,85 @@ test('a goal can be added', async () => {
   await userEvent.type(screen.getByRole('textbox', { name: 'Add a goal' }), 'Swim{Enter}');
   expect(onChange).toHaveBeenCalledWith({ content: { items: [expect.objectContaining({ text: 'Swim', done: false })] } });
 });
-test('writing is one change when the person leaves it', async () => {
+const notes = (content) => ({ id: 'n', type: 'writing', title: 'Notes', width: 'half', content });
+const box = () => screen.findByRole('textbox', { name: 'Notes' });
+const line = (text, ...marks) => ({ type: 'paragraph', content: [{ type: 'text', ...(marks.length && { marks: marks.map((type) => ({ type })) }), text }] });
+const docWith = (...content) => ({ type: 'doc', content });
+
+test('writing in any alphabet is one change when the person leaves it', async () => {
   const onChange = vi.fn();
-  show({ id: 'n', type: 'writing', title: 'Notes', width: 'half', content: { text: '' } }, { onChange });
-  await userEvent.type(screen.getByRole('textbox', { name: 'Notes' }), 'සුභ');
+  show(notes({ text: '' }), { onChange });
+  const field = await box();
+  act(() => field.focus());
+  writeIn(field, 'සුභ');
+  writeIn(field, ' 🌸');
+  expect(onChange).not.toHaveBeenCalled();
   await userEvent.tab();
-  expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith({ content: { text: 'සුභ' } });
+  expect(onChange.mock.calls).toEqual([[{ content: { doc: docWith(line('සුභ 🌸')) } }]]);
 });
 test('writing is also kept after a pause, without leaving it', async () => {
   const onChange = vi.fn();
-  show({ id: 'n', type: 'writing', title: 'Notes', width: 'half', content: { text: '' } }, { onChange });
-  await userEvent.type(screen.getByRole('textbox', { name: 'Notes' }), 'hi');
+  show(notes({ text: '' }), { onChange });
+  writeIn(await box(), 'hi');
+  await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+});
+test('opening an older page shows its words and changes nothing', async () => {
+  const onChange = vi.fn();
+  const { container, unmount } = show(notes({ text: 'Slow morning\n\n<b>good</b> coffee' }), { onChange });
+  const field = await box();
+  expect([...field.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Slow morning', '', '<b>good</b> coffee']);
+  expect(container.querySelector('b')).toBeNull();
+  unmount();
   expect(onChange).not.toHaveBeenCalled();
-  await waitFor(() => expect(onChange).toHaveBeenCalledWith({ content: { text: 'hi' } }));
+});
+test('the tools make words bold, lines into headings and lists', async () => {
+  const onChange = vi.fn();
+  show(notes({ doc: docWith(line('buy flowers')) }), { onChange });
+  const field = await box();
+  act(() => { field.editor.commands.selectAll(); });
+  await userEvent.click(screen.getByRole('button', { name: 'Bold' }));
+  expect(field.querySelector('strong')).toHaveTextContent('buy flowers');
+  expect(screen.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(screen.getByRole('button', { name: 'List' }));
+  await waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ content: { doc: docWith({ type: 'bulletList', content: [{ type: 'listItem', content: [line('buy flowers', 'bold')] }] }) } }));
+});
+test('pasted web code loses everything but its words and simple shapes', async () => {
+  show(notes({ text: '' }));
+  const field = await box();
+  writeIn(field, '<h3>Hi</h3><p><a href="javascript:alert(1)" onclick="x()">link</a><img src="https://example.com/a.png"><script>bad()</script></p>');
+  expect(field.querySelector('a, img:not(.ProseMirror-separator), script')).toBeNull();
+  expect(field).toHaveTextContent('Hi');
+  expect(field).toHaveTextContent('link');
+});
+test('an undo from outside replaces the writing', async () => {
+  const props = { tracking, today: '2027-06-04', onToggle: () => {}, onChange: () => {} };
+  const { rerender } = render(<Section section={notes({ doc: docWith(line('new')) })} {...props} />);
+  const field = await box();
+  rerender(<Section section={notes({ doc: docWith(line('old')) })} {...props} />);
+  expect(field).toHaveTextContent('old');
+});
+test('full writing takes no more, and says so', async () => {
+  const onChange = vi.fn();
+  show(notes({ doc: docWith(line('a'.repeat(MOST_CHARACTERS))) }), { onChange });
+  const field = await box();
+  writeIn(field, 'b');
+  expect(field.textContent).toHaveLength(MOST_CHARACTERS);
+  expect(await screen.findByRole('alert')).toHaveTextContent('full at 50,000 characters');
+  expect(onChange).not.toHaveBeenCalled();
+});
+test('a question can be changed, skipped and removed without losing the writing', async () => {
+  const onChange = vi.fn();
+  const doc = docWith(line('words'));
+  show(notes({ doc, prompt: PROMPTS[0] }), { onChange });
+  await userEvent.click(screen.getByRole('button', { name: 'Another question' }));
+  expect(onChange).toHaveBeenLastCalledWith({ content: { doc, prompt: PROMPTS[1] } });
+  const question = screen.getByRole('textbox', { name: 'Question' });
+  await userEvent.clear(question);
+  await userEvent.type(question, 'How was the sea?');
+  await userEvent.tab();
+  expect(onChange).toHaveBeenLastCalledWith({ content: { doc, prompt: 'How was the sea?' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Remove question' }));
+  expect(onChange).toHaveBeenLastCalledWith({ content: { doc } });
 });
 test('without a choice every habit is shown, except hidden ones', () => {
   show({ ...habitsSection, content: { habitIds: ['exercise'] } });

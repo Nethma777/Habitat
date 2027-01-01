@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { api } from '../accounts/api.js';
 import PageCanvas from '../editor/PageCanvas.jsx';
 import DecorationLayer from '../editor/DecorationLayer.jsx';
-import { toServer } from '../editor/usePageSave.js';
 import { createSampleTracking } from '../tracking/tracking.js';
+import { addPage, dayIn } from './addPage.js';
 import { sampleYear } from './sampleYear.js';
 import { MONTHS, PAGE_TYPES, titleFor } from './templates.js';
-import { go } from './useRoute.js';
 
 export const MonthOptions = () => (
   <>
@@ -24,13 +22,13 @@ export default function Gallery({ journal, today, onClose }) {
   const [sample] = useState(() => createSampleTracking(today));
   const [fullYear] = useState(() => sampleYear(journal.year));
 
+  const day = dayIn(journal, month, today);
+
   const add = async (type) => {
     if (busy) return;
     setBusy(true);
-    const title = titleFor(type, month, journal);
     try {
-      const { page } = await api('POST', `/journals/${journal.id}/pages`, { type, month, ...toServer(PAGE_TYPES[type].create({ journal, title })) });
-      go(`/page/${page.id}`);
+      await addPage({ journal, type, month, day });
     } catch (error) {
       setProblem(error.message);
       setBusy(false);
@@ -45,12 +43,12 @@ export default function Gallery({ journal, today, onClose }) {
       {problem && <p className="form-error" role="alert">{problem}</p>}
       <div className="gallery-pages">
         {Object.entries(PAGE_TYPES).map(([type, { name, about, create }]) => {
-          const page = create({ journal, title: titleFor(type, month, journal) });
+          const page = create({ journal, title: titleFor(type, month, journal), day });
           const hasMap = page.sections.some((section) => section.type === 'heatmap');
           return (
             <div className="gallery-card" key={type}>
               <div className="gallery-preview" aria-hidden="true" inert>
-                <PageCanvas page={page} tracking={hasMap ? fullYear : sample} calendar={{ year: journal.year, month }} today={hasMap ? `${journal.year}-12-31` : today} scale={0.2} onToggle={() => {}} onSectionChange={() => {}}>
+                <PageCanvas still page={page} date={type === 'diary' ? day : null} tracking={hasMap ? fullYear : sample} calendar={{ year: journal.year, month }} today={hasMap ? `${journal.year}-12-31` : today} scale={0.2} onToggle={() => {}} onSectionChange={() => {}}>
                   <DecorationLayer decorations={page.decorations} decorating={false} scale={0.2} pageHeight={1130} onSelect={() => {}} onAction={() => {}} />
                 </PageCanvas>
               </div>

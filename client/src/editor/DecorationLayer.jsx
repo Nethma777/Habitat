@@ -1,5 +1,6 @@
 import { memo, useRef, useState } from 'react';
 import { ART } from '../art/stickers.jsx';
+import { photoUrl } from './photos.js';
 import { moveBox, resizeBox, rotateBox, toPagePoint } from './geometry.js';
 
 const STEP = 5;
@@ -17,12 +18,13 @@ export function nameOf(decoration) {
 }
 
 function Contents({ decoration: { kind, asset, content } }) {
+  const [isMissing, setIsMissing] = useState(false);
   const Picture = ART[asset]?.Picture;
   if (Picture) return <Picture />;
   if (kind === 'photo') {
     return (
       <span className="photo-frame">
-        <img src={content.src} alt="" draggable={false} />
+        {isMissing ? <span className="photo-missing">This photo can't be shown right now</span> : <img src={photoUrl(content)} alt="" draggable={false} onError={() => setIsMissing(true)} />}
         {asset === 'polaroid' && <span className="photo-caption">{content.text}</span>}
       </span>
     );

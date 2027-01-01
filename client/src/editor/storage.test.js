@@ -36,4 +36,15 @@ test('accepts photos made by the app, and nothing that points elsewhere', () => 
   const withPhoto = (src) => ({ ...createStarterPage('June'), decorations: [{ id: 'p', kind: 'photo', asset: 'polaroid', x: 0, y: 0, width: 200, height: 220, angle: 0, content: { src, text: '' } }] });
   expect(isPage(withPhoto('data:image/jpeg;base64,AA=='))).toBe(true);
   expect(isPage(withPhoto('https://example.com/track.jpg'))).toBe(false);
+  expect(isPage(withPhoto(undefined))).toBe(false);
+  const stored = withPhoto(undefined);
+  stored.decorations[0].content = { photoId: 12, text: '' };
+  expect(isPage(stored)).toBe(true);
+});
+test('accepts plain writing from older pages, and writing with bold and lists', () => {
+  const withWriting = (content) => ({ ...createStarterPage('June'), sections: [{ id: 'w', type: 'writing', title: 'Notes', width: 'full', content }] });
+  expect(isPage(withWriting({ text: 'hi' }))).toBe(true);
+  expect(isPage(withWriting({ doc: { type: 'doc', content: [{ type: 'paragraph' }] }, prompt: 'Why?' }))).toBe(true);
+  expect(isPage(withWriting({}))).toBe(false);
+  expect(isPage(withWriting({ doc: 'x' }))).toBe(false);
 });

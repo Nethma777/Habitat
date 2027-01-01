@@ -1,36 +1,27 @@
-const MAX_BYTES = 10 * 1024 * 1024;
-const MAX_SIDE = 900; // enough for this trial, where photos share a small space on the device
+import { api } from '../accounts/api.js';
 
-export function photoProblem(file) {
-  if (!file.type.startsWith('image/')) return 'This is not a photo. Choose a JPG, PNG or WebP picture.';
-  if (file.size > MAX_BYTES) return 'This photo is over 10 MB. Choose a smaller one.';
+const MAX_BYTES = 10 * 1024 * 1024;
+export const PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
+
+// Some computers do not know what a HEIC file is and give it no type, so its name counts too. The server checks what is inside.
+export function photoProblem({ type, name = '', size }) {
+  if (!/^image\//.test(type) && !/\.hei[cf]$/i.test(name)) return 'This is not a photo. Choose a JPG, PNG, WebP or HEIC picture.';
+  if (size > MAX_BYTES) return 'This photo is over 10 MB. Choose a smaller one.';
   return null;
 }
 
-export function fitInside(width, height, side) {
-  const scale = Math.min(1, side / Math.max(width, height));
-  return { width: Math.round(width * scale), height: Math.round(height * scale) };
-}
-
-// Redrawing the picture shrinks it and leaves out hidden details such as where it was taken.
-export async function readPhoto(file) {
+// Puts a photo in the person's private storage. The answer has its number, its size and the space used.
+export async function sendPhoto(file) {
   const problem = photoProblem(file);
   if (problem) throw new Error(problem);
-  const url = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const size = fitInside(image.naturalWidth, image.naturalHeight, MAX_SIDE);
-    const canvas = Object.assign(document.createElement('canvas'), size);
-    const context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, size.width, size.height);
-    context.drawImage(image, 0, 0, size.width, size.height);
-    return { src: canvas.toDataURL('image/jpeg', 0.82), ...size };
-  } catch {
-    throw new Error("This photo can't be opened here. Save it as a JPG and try again.");
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  return api('POST', '/photos', file);
+}
+
+// Older pages hold the picture itself. Newer ones hold its number, and the server only shows it to its owner.
+export const photoUrl = ({ photoId, src }) => src ?? `/api/photos/${photoId}`;
+
+// Words for how much space is used, and whether it is nearly full.
+export function spaceWords({ used, limit }) {
+  const mb = (bytes) => Math.ceil(bytes / 1024 / 1024);
+  return { words: `${mb(used)} of ${mb(limit)} MB used`, isNearlyFull: used >= limit * 0.8 };
 }

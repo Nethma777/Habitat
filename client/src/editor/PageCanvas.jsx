@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { sceneOf } from '../art/scenes.jsx';
+import { formatLongDay } from '../tracking/tracking.js';
 import Section from '../sections/Section.jsx';
 import { lookOf, paperClass } from '../theme/looks.js';
 import { heightFor, PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
 
 // The page keeps its own 800-unit size and is scaled as a whole, so saved positions always match.
-export default function PageCanvas({ page, tracking, goalMonth, calendar, today, scale = 1, onToggle, onSectionChange, onHeight, children }) {
+export default function PageCanvas({ page, tracking, goalMonth, calendar, date, today, still, scale = 1, onToggle, onSectionChange, onHeight, children }) {
   const { Top, Bottom } = sceneOf(page.style.theme);
   const sheet = useRef(null);
   const [height, setHeight] = useState(PAGE_MIN_HEIGHT);
@@ -33,6 +34,7 @@ export default function PageCanvas({ page, tracking, goalMonth, calendar, today,
         <Top />
         {Bottom && <Bottom />}
         <h1 className="page-title">{page.title}</h1>
+        {date && <p className="page-date">{formatLongDay(date)} {date.slice(0, 4)}</p>}
         <div className="sections">
           {page.sections.map((section) => (
             <Section
@@ -42,6 +44,7 @@ export default function PageCanvas({ page, tracking, goalMonth, calendar, today,
               goalMonth={goalMonth}
               calendar={calendar}
               today={today}
+              still={still}
               onToggle={onToggle}
               onChange={(changes) => onSectionChange(section.id, changes)}
             />

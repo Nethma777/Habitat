@@ -68,9 +68,19 @@ The owner asked for these on 1 January 2027, so they moved from step 6 of the ro
 
 Colour themes change the words, watercolour and torn paper together. Later the same day the owner found the covers and themes too alike, so ten full themes with their own covers replaced the five planned for step 6.
 
+## Diary, writing and photos (step 6)
+
+| Decision | Why |
+|---|---|
+| Photos are kept apart from pages, and a page holds only a photo's number | Saving one word no longer sends every photo again, and the server can check who is asking |
+| Each photo is drawn again as WebP when it arrives | It removes hidden details, such as the place, and saves space |
+| An unused photo waits 7 days before it is deleted | Undo, or a phone that was offline, may still need it |
+| Writing uses the Tiptap editor (MIT licence) and is saved as a tree of allowed parts | Web page code could hide something harmful |
+| iPhone photos are opened with libheif (LGPL 3.0 licence), used unchanged | iPhones save photos as HEIC, which most tools can't open |
+
 ## Left to the builder
 
-- Libraries for the page editor, writing and charts. Test a small editor with 100 decorations before choosing.
+- Libraries for the page editor and charts. Test a small editor with 100 decorations before choosing.
 - Folder structure, API details and test tools. Continue in JavaScript, as the prototype does.
 - Hosting, email and photo storage services, chosen by price and location near launch.
 
