@@ -1,10 +1,8 @@
 export const PAGE_WIDTH = 800;
 export const PAGE_MIN_HEIGHT = 1130;
 
-const HABIT_IDS = ['exercise', 'read', 'water', 'stretch', 'sleep'];
-
 const NEW_SECTIONS = {
-  habits: () => ({ title: 'Habits', width: 'full', content: { habitIds: HABIT_IDS } }),
+  habits: () => ({ title: 'Habits', width: 'full', content: { habitIds: [] } }),
   goals: () => ({ title: 'Goals', width: 'half', content: { items: [] } }),
   writing: () => ({ title: 'Notes', width: 'half', content: { text: '' } }),
 };

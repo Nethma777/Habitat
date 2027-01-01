@@ -20,13 +20,14 @@ function server(answers = {}) {
   const all = {
     'GET /journals': [200, { journals: [J] }],
     'GET /journals/3': [200, { journal: J, pages: PAGES, bin: [] }],
+    'GET /days': [200, { habits: [], entries: {}, moods: {}, goals: [] }],
     'GET /pages/11': [200, fullPage(11)],
     'GET /pages/12': [200, fullPage(12)],
     'PUT /pages/11': [200, { version: 2 }],
     ...answers,
   };
   vi.stubGlobal('fetch', vi.fn(async (url, { method, body }) => {
-    const key = `${method} ${url.replace('/api', '')}`;
+    const key = `${method} ${url.replace('/api', '').split('?')[0]}`;
     calls.push([key, body && JSON.parse(body)]);
     const answer = all[key] ?? [204];
     const [status, json] = typeof answer === 'function' ? answer() : answer;
@@ -34,7 +35,7 @@ function server(answers = {}) {
   }));
 }
 const sent = (key) => calls.filter(([k]) => k === key).map(([, body]) => body);
-const open = (hash = '#/') => {
+const open = (hash = '#/journals') => {
   window.history.replaceState(null, '', hash);
   return render(<Journals userId={1} today="2027-06-04" />);
 };
@@ -196,7 +197,7 @@ test('a missing page explains itself and leads back', async () => {
   server({ 'GET /pages/99': [404, { error: "This page can't be found. It may have been removed." }] });
   open('#/page/99');
   expect(await screen.findByRole('alert')).toHaveTextContent("This page can't be found.");
-  expect(screen.getByRole('link', { name: 'Go to your journals' })).toHaveAttribute('href', '#/');
+  expect(screen.getByRole('link', { name: 'Go to your journals' })).toHaveAttribute('href', '#/journals');
 });
 
 test('an ended session tells the app', async () => {

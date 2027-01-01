@@ -19,7 +19,7 @@ test('shows the last seven days and lets each be marked', async () => {
   expect(screen.queryByLabelText('Read, 28 May')).toBeNull();
   expect(screen.queryByLabelText('Read, 5 June')).toBeNull();
   await userEvent.click(screen.getByLabelText('Read, 4 June'));
-  expect(onToggle).toHaveBeenCalledWith('read', '2027-06-04');
+  expect(onToggle).toHaveBeenCalledWith(expect.objectContaining({ id: 'read' }), '2027-06-04');
 });
 test('a change reports which section it belongs to', async () => {
   const onSectionChange = vi.fn();

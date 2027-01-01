@@ -45,9 +45,8 @@ test('a sticker move can be undone and redone', async () => {
   expect(flower().style.left).toBe(after);
 });
 
-test('a marked day and a moved sticker are still there next time', async () => {
+test('a moved sticker is still there next time', async () => {
   const first = render(<TestApp />);
-  await userEvent.click(screen.getByLabelText('Read, 4 June'));
   await userEvent.click(screen.getByText('Decorate'));
   flower().focus();
   await userEvent.keyboard('{ArrowRight}');
@@ -56,7 +55,6 @@ test('a marked day and a moved sticker are still there next time', async () => {
   const { content } = JSON.parse(fetch.mock.calls.at(-1)[1].body);
   first.unmount();
   render(<TestApp page={{ ...content, title: 'June' }} version={2} />);
-  expect(screen.getByLabelText('Read, 4 June')).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByLabelText('Blue flower sticker').style.left).toBe(left);
 });
 test('a new sticker is ready to move with the keyboard', async () => {
@@ -88,12 +86,4 @@ test('a chosen look changes the page, and can be undone', async () => {
   expect(colour()).toBe('#4B7046');
   await userEvent.click(screen.getByText('Undo'));
   expect(colour()).toBe('#5C66A6');
-});
-test('explains what to do when there is no room to save', async () => {
-  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
-  render(<TestApp />);
-  await userEvent.click(screen.getByLabelText('Read, 4 June'));
-  expect(await screen.findByText(/latest changes are not saved/, {}, { timeout: 4000 })).toBeInTheDocument();
-  expect(screen.getByText('Not saved yet')).toBeInTheDocument();
-  full.mockRestore();
 });

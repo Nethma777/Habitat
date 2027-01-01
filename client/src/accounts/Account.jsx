@@ -1,7 +1,21 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { api } from './api.js';
 import { Field, Form } from './Form.jsx';
 import { Cover } from './Welcome.jsx';
+
+const ZONES = Intl.supportedValuesOf?.('timeZone') ?? [];
+function Choose({ label, hint, name, options, value }) {
+  const id = useId();
+  return (
+    <div className="account-field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} name={name} defaultValue={value} aria-describedby={hint && `${id}-note`}>
+        {options.map(([option, text]) => <option key={option} value={option}>{text}</option>)}
+      </select>
+      {hint && <p id={`${id}-note`} className="field-hint">{hint}</p>}
+    </div>
+  );
+}
 
 export default function Account({ user, onUser, onClose }) {
   const [saved, setSaved] = useState(false);
@@ -21,15 +35,18 @@ export default function Account({ user, onUser, onClose }) {
       {saved && <p className="notice" role="status">Your changes are saved.</p>}
       <Form
         action="Save"
-        onSend={async ({ name, reducedMotion }) => {
+        onSend={async ({ name, timeZone, weekStart, reducedMotion }) => {
           setSaved(false);
-          onUser((await api('PATCH', '/me', { name, reducedMotion: reducedMotion === 'on' })).user);
+          onUser((await api('PATCH', '/me', { name, timeZone, weekStart, reducedMotion: reducedMotion === 'on' })).user);
           setSaved(true);
         }}
       >
         {(problems) => (
           <>
             <Field label="Name" name="name" autoComplete="name" defaultValue={user.name} problem={problems.name} />
+            <Choose label="Time zone" name="timeZone" hint="This decides when a new day starts." value={user.timeZone}
+              options={[...new Set([user.timeZone, ...ZONES])].map((zone) => [zone, zone.replaceAll('_', ' ')])} />
+            <Choose label="First day of the week" name="weekStart" hint="Used for new week goals." value={user.weekStart} options={[['monday', 'Monday'], ['sunday', 'Sunday']]} />
             <label className="tick">
               <input type="checkbox" name="reducedMotion" defaultChecked={user.reducedMotion} />
               Less movement

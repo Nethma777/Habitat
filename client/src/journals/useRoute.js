@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { flushDrafts } from '../sections/drafts.js';
 
-// Addresses: #/ is the shelf, #/journal/3 one journal, #/page/9 one page.
+// Addresses: #/ is today, #/day/2027-06-04 another day, #/habits, #/journals the shelf, #/journal/3 one journal, #/page/9 one page.
 function read() {
-  const [, screen, id] = window.location.hash.match(/^#\/(journal|page)\/(\d+)$/) ?? [];
-  return screen ? { screen, id: Number(id) } : { screen: 'shelf' };
+  const { hash } = window.location;
+  const [, screen, id] = hash.match(/^#\/(journal|page)\/(\d+)$/) ?? [];
+  if (screen) return { screen, id: Number(id) };
+  const [, day] = hash.match(/^#\/day\/(20\d\d-\d\d-\d\d)$/) ?? [];
+  if (day && !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().startsWith(day)) return { screen: 'today', day };
+  return { screen: { '#/habits': 'habits', '#/journals': 'shelf' }[hash] ?? 'today' };
 }
 export const go = (path) => { window.location.hash = path; };
 

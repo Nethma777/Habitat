@@ -123,12 +123,12 @@ export function journalRoutes({ pool }) {
   });
 
   const findPage = async (db, req, state = ACTIVE) =>
-    (await db.query(`SELECT * FROM pages WHERE id = $1 AND ${MINE} AND ${state}`, [req.itemId, req.user.id])).rows[0];
+    (await db.query(`SELECT *, (SELECT year FROM journals WHERE id = journal_id) AS year FROM pages WHERE id = $1 AND ${MINE} AND ${state}`, [req.itemId, req.user.id])).rows[0];
 
   routes.get('/pages/:id', async (req, res) => {
     const page = await findPage(pool, req);
     if (!page) return notFound(res, 'page');
-    res.json({ page: fullPage(page) });
+    res.json({ page: { ...fullPage(page), year: page.year } });
   });
 
   routes.put('/pages/:id', async (req, res) => {

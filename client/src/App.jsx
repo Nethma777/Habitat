@@ -4,38 +4,34 @@ import DecorationLayer from './editor/DecorationLayer.jsx';
 import Inspector from './editor/Inspector.jsx';
 import PageCanvas from './editor/PageCanvas.jsx';
 import Toolbox from './editor/Toolbox.jsx';
-import { useAutosave } from './editor/useAutosave.js';
 import { useFitScale } from './editor/useFitScale.js';
 import { useIsPhone } from './editor/useIsPhone.js';
 import { commit, createHistory, redo, undo } from './editor/history.js';
 import { PAGE_MIN_HEIGHT } from './editor/page.js';
 import { pageReducer } from './editor/pageReducer.js';
-import { isTracking, load } from './editor/storage.js';
 import { startFrom, usePageSave } from './editor/usePageSave.js';
 import { useHasDrafts } from './sections/drafts.js';
-import { createSampleTracking, toggleEntry } from './tracking/tracking.js';
+import { go } from './journals/useRoute.js';
+import { SaveStatus } from './today/Today.jsx';
 import { useToday } from './tracking/useToday.js';
 
-// Habit marks stay in this browser until habits move to the account.
-export const trackingKey = (userId) => `habitat:tracking:${userId}`;
 const ZOOM = { min: 1, max: 3, step: 0.5 };
 
 const isTextField = (element) => element.matches?.('textarea, input:not([type=checkbox], [type=radio])');
 
 // `saved` is the page as the server has it: its id, version and page.
-export default function App({ userId, saved, today: fixedToday, account, nav }) {
+// `goalMonth` has the first and last day of a month page, whose goals come from `tracking`.
+export default function App({ userId, saved, today: fixedToday, tracking, goalMonth = null, account, nav }) {
   const today = useToday(fixedToday);
   const [start] = useState(() => startFrom(userId, saved));
   const [history, setHistory] = useState(() => createHistory(start.page));
-  const [tracking, setTracking] = useState(() => load(trackingKey(userId), isTracking) ?? createSampleTracking(today));
   const page = history.present;
   const pageSave = usePageSave({ userId, id: saved.id, start, page, onLoad: (next) => setHistory(createHistory(next)) });
-  const marksSave = useAutosave(trackingKey(userId), tracking, isTracking, setTracking);
-  const saves = [pageSave, marksSave];
+  const { need } = tracking;
+  useEffect(() => { if (goalMonth) need(goalMonth.start, goalMonth.end); }, [need, goalMonth?.start, goalMonth?.end]);
   const typing = useHasDrafts();
-  const statuses = [...saves.map((s) => s.status), typing ? 'Saving' : 'Saved'];
+  const statuses = [pageSave.status, tracking.status, typing ? 'Saving' : 'Saved'];
   const status = ['Not saved yet', 'Saving', 'Saved'].find((s) => statuses.includes(s));
-  const conflicts = saves.filter((s) => s.conflict);
 
   const isPhone = useIsPhone();
   const [phoneView, setPhoneView] = useState('daily');
@@ -97,7 +93,9 @@ export default function App({ userId, saved, today: fixedToday, account, nav }) 
     page,
     tracking,
     today,
-    onToggle: (habitId, date) => setTracking((t) => toggleEntry(t, habitId, date, today)),
+    goalMonth,
+    // A tick changes here. A number needs a place to type it, so its day opens.
+    onToggle: (habit, date) => (habit.type === 'amount' ? go(`/day/${date}`) : tracking.tick(habit, date)),
     onSectionChange: (id, changes) => act({ type: 'section/update', id, changes }),
   };
   const toolbox = <Toolbox page={page} onAction={act} />;
@@ -121,15 +119,16 @@ export default function App({ userId, saved, today: fixedToday, account, nav }) 
       </header>
       {nav}
 
-      {conflicts.length > 0 && (
+      {pageSave.conflict && (
         <div className="conflict" role="alert">
           <p>This was also changed in another tab or on another device. Which version do you want?</p>
-          <button type="button" onClick={() => conflicts.forEach((s) => s.keepMine())}>Keep this version</button>
-          <button type="button" onClick={() => conflicts.forEach((s) => s.loadOther())}>Load the other version</button>
+          <button type="button" onClick={() => pageSave.keepMine()}>Keep this version</button>
+          <button type="button" onClick={() => pageSave.loadOther()}>Load the other version</button>
         </div>
       )}
 
-      {status === 'Not saved yet' && conflicts.length === 0 && (
+      <SaveStatus tracking={tracking} />
+      {pageSave.status === 'Not saved yet' && !pageSave.conflict && (
         <div className="conflict" role="alert">
           <p>{pageSave.problem ?? 'Your latest changes are not saved. Space on this device may be full. Habitat keeps trying while this page is open.'}</p>
         </div>

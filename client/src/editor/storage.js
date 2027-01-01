@@ -23,10 +23,6 @@ export const isPage = (value) =>
   Array.isArray(value.sections) && value.sections.every(isSection) &&
   Array.isArray(value.decorations) && value.decorations.every(isDecoration);
 
-export const isTracking = (value) =>
-  isObject(value) && isObject(value.entries) && Object.values(value.entries).every(isObject) &&
-  Array.isArray(value.habits) && value.habits.every((h) => isObject(h) && isText(h.id) && isText(h.name));
-
 export function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));

@@ -12,9 +12,11 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 | 6. Full customizing and diary | Use ten themes (done early, after step 3), 60 stickers, photos, lettering and diary pages | FR-15 to FR-25, FR-29 to FR-31, FR-47 to FR-49 |
 | 7. Privacy and launch check | Lock, export and delete, then test with real people | FR-05 to FR-07, all NFRs |
 
-**Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but the account screen offers only name and less movement. The others get a control when the screens that use them exist (steps 4 and 5). 
+**Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but text size has no control on the account screen yet. Time zone and first day of week got theirs in step 4.
 
-**Left from step 3:** habit marks are still samples kept in the browser until step 4. Diary and mood pages join the gallery in steps 4 and 6. Photos are kept inside the page until they get private storage in step 6.
+**Left from step 3:** diary and mood pages join the gallery in step 6. Photos are kept inside the page until they get private storage in step 6.
+
+**Left from step 4:** a page for a past month still shows the last 14 days instead of that month's days (step 5). A page shows all active habits, with no way yet to choose only some (step 6). Changing the first day of the week affects only new weekly goals.
 
 ## Why this order
 

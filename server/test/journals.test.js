@@ -57,7 +57,7 @@ test('a page keeps everything that was put on it', async () => {
   const journal = await makeJournal(b);
   const page = await makePage(b, journal.id, { title: 'January', month: 1, type: 'month' });
   const opened = (await b.get(`/api/pages/${page.id}`)).body.page;
-  expect(opened).toMatchObject({ id: page.id, journalId: journal.id, type: 'month', title: 'January', month: 1, version: 1, content: content() });
+  expect(opened).toMatchObject({ id: page.id, journalId: journal.id, type: 'month', title: 'January', month: 1, version: 1, year: 2027, content: content() });
 });
 
 test('contents lists the general section first, then months in order', async () => {

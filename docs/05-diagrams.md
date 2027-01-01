@@ -72,6 +72,8 @@ flowchart TD
     SU --> FJ[Create first journal]
     FJ --> T[Today]
     LI --> T
+    T --> HA[Your habits]
+    T --> OD[An earlier day]
     T --> SH[My journals]
     T --> PR[Progress]
     T --> ST[Settings]
@@ -204,7 +206,6 @@ erDiagram
         int target_value
         boolean suggestions_on
         date start_date
-        date end_date
         date archived_on
         timestamp created_at
     }
@@ -227,6 +228,7 @@ erDiagram
         int id PK
         int user_id FK
         int habit_id FK
+        int carried_from FK
         text title
         text category
         text period
@@ -262,6 +264,7 @@ erDiagram
 - Deleting a person deletes everything they own. Deleting a habit deletes its entries. Its linked goals stay, but stop counting.
 - `content` holds a page's style, sections and decorations together, because a page is always opened and saved as a whole. Until photo storage arrives in step 6, photos are inside it too.
 - `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages.
+- `carried_from` is the older goal this one was copied from. A goal can be brought along only once.
 - `completed_at` is only for goals ticked by hand. Linked goals are calculated.
 - `LETTERS`, `IMPORTANT_DATES` and `SAVED_DESIGNS` arrive with Release 2.
 - Lists, books, money lines and similar page information live in the page's sections, because nothing outside that page counts them.

@@ -160,7 +160,7 @@ Habitat is a responsive web app with a React front end, a Node.js and Express se
 
 If an amount habit has no target, compare it with the most recent earlier entry: better is level 3, the same is level 2, and otherwise level 1. The first entry is level 2. For "more is better", 0 is always level 0. If a "less is better" target is 0, then 0 is level 3 and anything else is level 1.
 
-**C-3. Colour level for all habits on one day.** Count habits that were active that day, meaning on or after the start date, and not after the end or archive date. Work out the share at level 3: none is 0, under 50% is 1, 50% to 99% is 2, and 100% is 3. Mood maps show a colour and a symbol for each mood, not a level.
+**C-3. Colour level for all habits on one day.** Count habits that were active that day, meaning on or after the start date, and not after the archive date. Work out the share at level 3: none is 0, under 50% is 1, 50% to 99% is 2, and 100% is 3. Mood maps show a colour and a symbol for each mood, not a level.
 
 **C-4. Linked goal.** Count the days at level 3 for that habit inside the goal's dates. The goal is finished when the count reaches the chosen number, and updates if past entries change.
 

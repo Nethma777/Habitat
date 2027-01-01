@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react';
 import { localToday } from './tracking.js';
 
-// Today's date, kept right when the app stays open past midnight. `fixed` is for tests.
-export function useToday(fixed) {
-  const [today, setToday] = useState(localToday);
+const CHECK = 30_000;
+
+// Today's date in the person's time zone, kept right when the app stays open past midnight. `fixed` is for tests.
+export function useToday(fixed, timeZone) {
+  const [today, setToday] = useState(() => localToday(new Date(), timeZone));
   useEffect(() => {
-    let timer;
-    const check = () => {
-      clearTimeout(timer);
-      const now = new Date();
-      setToday(localToday(now));
-      timer = setTimeout(check, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 50);
-    };
+    const check = () => setToday(localToday(new Date(), timeZone));
     check();
+    const timer = setInterval(check, CHECK);
     window.addEventListener('focus', check);
     document.addEventListener('visibilitychange', check);
     return () => {
-      clearTimeout(timer);
+      clearInterval(timer);
       window.removeEventListener('focus', check);
       document.removeEventListener('visibilitychange', check);
     };
-  }, []);
+  }, [timeZone]);
   return fixed ?? today;
 }

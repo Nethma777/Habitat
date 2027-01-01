@@ -31,7 +31,7 @@ export default function Shelf({ account, today }) {
   if (first || making) {
     return (
       <>
-        <Bar account={account} />
+        <Bar account={account} at="journals" />
         <main className="screen">
           <Title key="form">{first ? 'Start your first journal' : 'A new journal'}</Title>
           <JournalForm
@@ -46,7 +46,7 @@ export default function Shelf({ account, today }) {
   }
   return (
     <>
-      <Bar account={account} />
+      <Bar account={account} at="journals" />
       <main className="screen">
         <div className="screen-head">
           <Title key="shelf">Your journals</Title>

@@ -130,6 +130,7 @@ export default function Root() {
         <Journals
           key={user.id}
           userId={user.id}
+          timeZone={user.timeZone}
           account={
             <button type="button" className="account-button" aria-label="Account" title="Account" onClick={() => setAccountOpen(true)}>
               {[...user.name][0].toUpperCase()}

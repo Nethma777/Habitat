@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function Bar({ account }) {
+const PLACES = [['today', '#/', 'Today'], ['journals', '#/journals', 'Journals']];
+export function Bar({ account, at, status }) {
   return (
     <header className="bar">
       <a className="brand" href="#/"><strong>Habitat</strong></a>
+      <nav className="places" aria-label="Main">
+        {PLACES.map(([id, href, name]) => <a key={id} href={href} aria-current={at === id ? 'page' : undefined}>{name}</a>)}
+      </nav>
+      {status && <span className={`status${status === 'Not saved yet' ? ' is-warning' : ''}`} aria-live="polite">{status}</span>}
       {account}
     </header>
   );
@@ -26,7 +31,7 @@ export function Waiting({ account, problem, onRetry }) {
             <p className="form-error" role="alert">{problem}</p>
             <div className="screen-actions">
               <button type="button" onClick={onRetry}>Try again</button>
-              <a href="#/">Go to your journals</a>
+              <a href="#/journals">Go to your journals</a>
             </div>
           </>
         ) : <p role="status">Opening…</p>}

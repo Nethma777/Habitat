@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { api } from '../accounts/api.js';
-import { trackingKey } from '../App.jsx';
 import Icon from '../editor/icons.jsx';
 import { isPage, load } from '../editor/storage.js';
 import { toServer } from '../editor/usePageSave.js';
@@ -14,19 +13,15 @@ import { useLoad } from './useLoad.js';
 import { go } from './useRoute.js';
 
 const TRIAL = 'habitat:trial:page';
-const TRIAL_MARKS = 'habitat:trial:tracking';
 
-// The page a person decorated before accounts existed. It is offered once, and its marks come along.
-function OldPage({ journal, userId, onProblem }) {
+// The page a person decorated before accounts existed. It is offered once.
+function OldPage({ journal, onProblem }) {
   const [page] = useState(() => load(TRIAL, isPage));
   if (!page) return null;
   const add = async () => {
     try {
       const made = await api('POST', `/journals/${journal.id}/pages`, { type: 'month', month: null, ...toServer(page) });
-      const marks = localStorage.getItem(TRIAL_MARKS);
-      if (marks && !localStorage.getItem(trackingKey(userId))) localStorage.setItem(trackingKey(userId), marks);
       localStorage.removeItem(TRIAL); // it is in the account now
-      localStorage.removeItem(TRIAL_MARKS);
       go(`/page/${made.page.id}`);
     } catch (error) {
       onProblem(error.message);
@@ -80,7 +75,7 @@ function OrganizeRow({ page, index, count, journals, act }) {
   );
 }
 
-export default function Contents({ id, userId, today, account }) {
+export default function Contents({ id, today, account }) {
   const { data, problem, reload } = useLoad(`/journals/${id}`);
   const all = useLoad('/journals');
   const [panel, setPanel] = useState(null); // 'add', 'organize', 'settings' or closed
@@ -105,9 +100,9 @@ export default function Contents({ id, userId, today, account }) {
 
   return (
     <>
-      <Bar account={account} />
+      <Bar account={account} at="journals" />
       <main className="screen">
-        <a className="back" href="#/">Your journals</a>
+        <a className="back" href="#/journals">Your journals</a>
         <div className="contents-head">
           <div className="contents-cover" aria-hidden="true"><JournalCover journal={journal} /></div>
           <div>
@@ -142,7 +137,7 @@ export default function Contents({ id, userId, today, account }) {
                 onYes={async () => {
                   try {
                     await api('DELETE', `/journals/${id}`);
-                    go('/');
+                    go('/journals');
                   } catch (error) {
                     setFailed(error.message);
                   }
@@ -151,7 +146,7 @@ export default function Contents({ id, userId, today, account }) {
             </div>
           </section>
         )}
-        <OldPage journal={journal} userId={userId} onProblem={setFailed} />
+        <OldPage journal={journal} onProblem={setFailed} />
         {groups.length === 0 && panel !== 'add' && <p>This journal is empty. Add your first page to begin.</p>}
         {groups.map((group) => (
           <section className="month" key={group.name} aria-label={group.name}>

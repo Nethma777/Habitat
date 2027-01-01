@@ -2,6 +2,7 @@ import App from '../App.jsx';
 import { isPage } from '../editor/storage.js';
 import { fromServer } from '../editor/usePageSave.js';
 import { Waiting } from './Parts.jsx';
+import { monthOf } from '../tracking/tracking.js';
 import { useLoad } from './useLoad.js';
 
 function PageNav({ journalId, pageId }) {
@@ -21,11 +22,14 @@ function PageNav({ journalId, pageId }) {
   );
 }
 
-export default function PageScreen({ id, userId, today, account }) {
+export default function PageScreen({ id, userId, today, tracking, account }) {
   const { data, problem, reload } = useLoad(`/pages/${id}`);
   const saved = data && fromServer(data.page);
   if (!saved || !isPage(saved.page)) {
     return <Waiting account={account} problem={problem ?? (saved && "This page can't be opened. Refresh Habitat and try again.")} onRetry={reload} />;
   }
-  return <App key={id} userId={userId} saved={saved} today={today} account={account} nav={<PageNav journalId={data.page.journalId} pageId={id} />} />;
+  // On a month page, the goals are that month's goals, the same ones Today shows.
+  const { type, year, month } = data.page;
+  const goalMonth = type === 'month' && month ? monthOf(year, month) : null;
+  return <App key={id} tracking={tracking} goalMonth={goalMonth} userId={userId} saved={saved} today={today} account={account} nav={<PageNav journalId={data.page.journalId} pageId={id} />} />;
 }

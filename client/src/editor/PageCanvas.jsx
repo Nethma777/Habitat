@@ -5,7 +5,7 @@ import { lookOf } from '../theme/looks.js';
 import { heightFor, PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
 
 // The page keeps its own 800-unit size and is scaled as a whole, so saved positions always match.
-export default function PageCanvas({ page, tracking, today, scale = 1, onToggle, onSectionChange, onHeight, children }) {
+export default function PageCanvas({ page, tracking, goalMonth, today, scale = 1, onToggle, onSectionChange, onHeight, children }) {
   const { Top, Bottom } = sceneOf(page.style.theme);
   const sheet = useRef(null);
   const [height, setHeight] = useState(PAGE_MIN_HEIGHT);
@@ -39,6 +39,7 @@ export default function PageCanvas({ page, tracking, today, scale = 1, onToggle,
               key={section.id}
               section={section}
               tracking={tracking}
+              goalMonth={goalMonth}
               today={today}
               onToggle={onToggle}
               onChange={(changes) => onSectionChange(section.id, changes)}

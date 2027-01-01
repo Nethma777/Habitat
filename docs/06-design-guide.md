@@ -107,6 +107,8 @@ Words reach at least 4.5:1 on every paper a theme offers, and a test checks this
 └──────────────────────┘   └──────────────────────┘
 ```
 
+Today wears the theme of the newest journal, including its artwork at the top and bottom. Its links stay at the top of the screen on phones too; Progress joins them in step 5.
+
 On a wide laptop, reading mode shows two pages side by side like an open book.
 
 ## Movement
