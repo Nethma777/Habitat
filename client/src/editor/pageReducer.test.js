@@ -53,3 +53,13 @@ test('the starter page has the approved sections and some decoration', () => {
   expect(starter.sections[1].content.items.map((i) => i.text)).toEqual(['Exercise 15 days', 'Finish one book', 'Call grandma', 'Learn a new song']);
   expect(starter.decorations).toHaveLength(5);
 });
+test('many copies all stay on the page', () => {
+  let next = page;
+  for (let i = 0; i < 60; i++) next = pageReducer(next, { type: 'decoration/copy', id: next.decorations.at(-1).id, newId: `c${i}`, pageHeight: 1130 });
+  for (const d of next.decorations) {
+    expect(d.x + d.width / 2).toBeLessThanOrEqual(800);
+    expect(d.y + d.height / 2).toBeLessThanOrEqual(1130);
+  }
+  const [a, b] = next.decorations.slice(-2);
+  expect([a.x, a.y]).not.toEqual([b.x, b.y]);
+});

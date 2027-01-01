@@ -66,3 +66,13 @@ test('outside decorating mode stickers are not controls', () => {
   expect(screen.queryByRole('button', { name: 'Blue flower sticker' })).toBeNull();
   expect(screen.getByRole('img', { name: 'Blue flower sticker' })).toBeInTheDocument();
 });
+test('dragging keeps a width typed just before', () => {
+  const onAction = vi.fn();
+  const ui = (decoration) => <DecorationLayer decorations={[decoration]} decorating selectedId="s1" scale={1} pageHeight={1130} onSelect={() => {}} onAction={onAction} />;
+  const { rerender } = render(ui(s1));
+  pointer('pointerDown', flower(), 110, 110);
+  rerender(ui({ ...s1, width: 200, height: 200, angle: 30 })); // the number field reports as it loses focus
+  pointer('pointerMove', flower(), 130, 110);
+  pointer('pointerUp', flower(), 130, 110);
+  expect(onAction).toHaveBeenCalledWith({ type: 'decoration/update', id: 's1', changes: { x: 120, y: 100 } });
+});

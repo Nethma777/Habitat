@@ -15,13 +15,20 @@ export function nameOf(decoration) {
 const sameBox = (a, b) => ['x', 'y', 'width', 'height', 'angle'].every((key) => a[key] === b[key]);
 const boxOf = ({ x, y, width, height, angle }) => ({ x, y, width, height, angle });
 
+// Only what each gesture is meant to change.
+const CHANGES = {
+  move: ({ x, y }) => ({ x, y }),
+  resize: ({ x, y, width, height }) => ({ x, y, width, height }),
+  rotate: ({ angle }) => ({ angle }),
+};
+
 const Decoration = memo(function Decoration({ decoration, decorating, selected, scale, pageHeight, onSelect, onAction }) {
   const drag = useRef(null);
   const [live, setLive] = useState(null); // where it is during a drag, before it is saved
   const box = live ?? decoration;
   const Picture = ART[decoration.asset]?.Picture;
 
-  const update = (next) => onAction({ type: 'decoration/update', id: decoration.id, changes: boxOf(next) });
+  const update = (changes) => onAction({ type: 'decoration/update', id: decoration.id, changes });
 
   const pagePoint = (event) => toPagePoint(event.clientX, event.clientY, drag.current.pageRect, scale);
 
@@ -46,6 +53,8 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
     // Read the page position again so scrolling during a drag stays accurate.
     d.pageRect = event.currentTarget.parentElement.getBoundingClientRect();
     const point = pagePoint(event);
+    // A number typed just before the drag arrives after the press, so take the starting box at the first move.
+    if (!live) d.box = boxOf(decoration);
     if (d.mode === 'resize') d.next = resizeBox(d.box, point);
     else if (d.mode === 'rotate') d.next = rotateBox(d.box, point);
     else d.next = moveBox(d.box, point.x - d.from.x, point.y - d.from.y, pageHeight);
@@ -57,7 +66,7 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
     if (d?.pointerId !== event.pointerId) return;
     drag.current = null;
     setLive(null);
-    if (keep && !sameBox(d.next, d.box)) update(d.next);
+    if (keep && !sameBox(d.next, d.box)) update(CHANGES[d.mode](d.next));
   };
 
   const onKeyDown = (event) => {
@@ -69,7 +78,7 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
       const size = event.shiftKey ? 1 : STEP;
       const [dx, dy] = ARROWS[event.key];
       const next = moveBox(decoration, dx * size, dy * size, pageHeight);
-      if (!sameBox(next, decoration)) update(next);
+      if (!sameBox(next, decoration)) update(CHANGES.move(next));
     }
   };
 

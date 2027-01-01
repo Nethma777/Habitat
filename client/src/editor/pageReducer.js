@@ -1,3 +1,5 @@
+import { moveBox } from './geometry.js';
+
 const COPY_OFFSET = 20;
 
 const has = (list, id) => list.some((item) => item.id === id);
@@ -37,8 +39,11 @@ export function pageReducer(page, action) {
     case 'decoration/copy': {
       const original = decorations.find((item) => item.id === action.id);
       if (!original) return page;
-      const copy = { ...original, id: action.newId, x: original.x + COPY_OFFSET, y: original.y + COPY_OFFSET };
-      return withDecorations([...decorations, copy]);
+      const shifted = (by) => moveBox(original, by, by, action.pageHeight ?? Infinity);
+      const there = shifted(COPY_OFFSET);
+      // In the bottom right corner there is no room, so step back instead of hiding the original.
+      const box = there.x === original.x || there.y === original.y ? shifted(-COPY_OFFSET) : there;
+      return withDecorations([...decorations, { ...box, id: action.newId }]);
     }
     case 'decoration/remove':
       return withDecorations(without(decorations, action.id));

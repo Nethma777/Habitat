@@ -35,6 +35,9 @@ button:disabled { opacity: .5; cursor: default; }
 .stage { min-width: 0; }
 .sheet-space { margin-inline: auto; }
 
+.conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 24px; background: #f6e7b4; }
+.conflict p { margin: 0 8px 0 0; }
+
 /* Tools */
 .panel { padding: 16px; background: var(--panel); border-radius: 14px; }
 .panel h2 { margin: 20px 0 8px; font-size: 16px; font-weight: 600; }

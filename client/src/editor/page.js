@@ -10,6 +10,10 @@ const NEW_SECTIONS = {
 };
 export const createSection = (type, id) => ({ id, type, ...NEW_SECTIONS[type]() });
 
+// Long enough that every decoration's middle stays on the page, even when its sections get shorter.
+export const heightFor = (decorations) =>
+  Math.ceil(Math.max(PAGE_MIN_HEIGHT, ...decorations.map((d) => d.y + d.height / 2)));
+
 // Positions are in page units. Array order is layer order: the last decoration is on top.
 export function createStarterPage(title) {
   return {

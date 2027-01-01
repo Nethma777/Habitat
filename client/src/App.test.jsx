@@ -1,6 +1,7 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
+import { createStarterPage } from './editor/page.js';
 
 afterEach(() => localStorage.clear());
 
@@ -61,4 +62,18 @@ test('a new sticker is ready to move with the keyboard', async () => {
   await userEvent.click(screen.getByText('Decorate'));
   await userEvent.click(screen.getByLabelText('Add Heart'));
   expect(screen.getByLabelText('Heart sticker')).toHaveFocus();
+});
+test('the page stays tall enough for its lowest sticker', () => {
+  const page = createStarterPage('June');
+  page.decorations[0] = { ...page.decorations[0], y: 1400, height: 100 };
+  localStorage.setItem('habitat:trial:page', JSON.stringify(page));
+  render(<App today="2027-06-04" />);
+  expect(screen.getByRole('article')).toHaveStyle({ minHeight: '1450px' });
+});
+test('words typed just before closing are saved', async () => {
+  render(<App today="2027-06-04" />);
+  fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'last thought' } });
+  expect(screen.getByText('Saving')).toBeInTheDocument();
+  act(() => window.dispatchEvent(new Event('pagehide')));
+  expect(localStorage.getItem('habitat:trial:page')).toContain('last thought');
 });

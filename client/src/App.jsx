@@ -11,7 +11,9 @@ import { commit, createHistory, redo, undo } from './editor/history.js';
 import { createStarterPage, PAGE_MIN_HEIGHT } from './editor/page.js';
 import { pageReducer } from './editor/pageReducer.js';
 import { isPage, isTracking, load } from './editor/storage.js';
-import { createSampleTracking, formatMonth, localToday, toggleEntry } from './tracking/tracking.js';
+import { useHasDrafts } from './sections/drafts.js';
+import { createSampleTracking, formatMonth, toggleEntry } from './tracking/tracking.js';
+import { useToday } from './tracking/useToday.js';
 
 const PAGE_KEY = 'habitat:trial:page';
 const TRACKING_KEY = 'habitat:trial:tracking';
@@ -19,12 +21,19 @@ const ZOOM = { min: 1, max: 3, step: 0.5 };
 
 const isTextField = (element) => element.matches?.('textarea, input:not([type=checkbox], [type=radio])');
 
-export default function App({ today = localToday() }) {
+export default function App({ today: fixedToday }) {
+  const today = useToday(fixedToday);
   const [history, setHistory] = useState(() => createHistory(load(PAGE_KEY, isPage) ?? createStarterPage(formatMonth(today))));
   const [tracking, setTracking] = useState(() => load(TRACKING_KEY, isTracking) ?? createSampleTracking(today));
   const page = history.present;
-  const statuses = [useAutosave(PAGE_KEY, page), useAutosave(TRACKING_KEY, tracking)];
+  const saves = [
+    useAutosave(PAGE_KEY, page, isPage, (next) => setHistory(createHistory(next))),
+    useAutosave(TRACKING_KEY, tracking, isTracking, setTracking),
+  ];
+  const typing = useHasDrafts();
+  const statuses = [...saves.map((s) => s.status), typing ? 'Saving' : 'Saved'];
   const status = ['Not saved yet', 'Saving', 'Saved'].find((s) => statuses.includes(s));
+  const conflicts = saves.filter((s) => s.conflict);
 
   const isPhone = useIsPhone();
   const [phoneView, setPhoneView] = useState('daily');
@@ -51,7 +60,7 @@ export default function App({ today = localToday() }) {
   };
 
   const act = (action) => {
-    setHistory((h) => commit(h, pageReducer(h.present, action)));
+    setHistory((h) => commit(h, pageReducer(h.present, { pageHeight, ...action })));
     if (action.type === 'decoration/add' || action.type === 'decoration/copy') {
       setSelectedId(action.newId ?? action.decoration.id);
       setSheet(null);
@@ -107,6 +116,14 @@ export default function App({ today = localToday() }) {
           )}
         </div>
       </header>
+
+      {conflicts.length > 0 && (
+        <div className="conflict" role="alert">
+          <p>This journal was also changed in another tab. Which version do you want?</p>
+          <button type="button" onClick={() => conflicts.forEach((s) => s.keepMine())}>Keep this version</button>
+          <button type="button" onClick={() => conflicts.forEach((s) => s.loadOther())}>Load the other version</button>
+        </div>
+      )}
 
       {isPhone && (
         <div className="view-bar">

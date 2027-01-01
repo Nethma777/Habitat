@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { clearDraft, setDraftPending } from './drafts.js';
 
 const PAUSE = 400;
 
@@ -6,26 +7,40 @@ const PAUSE = 400;
 // Use `wholeOnly` for values that make no sense half typed: they are reported on leaving or Enter.
 export default function DraftText({ value, onCommit, multiline = false, wholeOnly = false, ...props }) {
   const [draft, setDraft] = useState(value);
+  const reported = useRef(value); // the last text this box and the page agreed on
   const latest = useRef({});
   latest.current = { draft, value, onCommit };
 
-  useEffect(() => setDraft(value), [value]);
+  // Our own report coming back must not replace letters typed since. Only an outside change, such as undo, may.
+  useEffect(() => {
+    if (value === reported.current) return;
+    reported.current = value;
+    setDraft(value);
+  }, [value]);
 
-  const report = () => {
+  const [report] = useState(() => () => {
     const now = latest.current;
     if (now.draft === now.value) return;
+    reported.current = now.draft;
     // onCommit may return corrected text to show instead.
     const corrected = now.onCommit(now.draft);
-    if (corrected !== undefined) setDraft(corrected);
-  };
+    if (corrected !== undefined) {
+      reported.current = corrected;
+      setDraft(corrected);
+    }
+  });
 
   useEffect(() => {
-    if (wholeOnly || draft === value) return undefined;
-    const timer = setTimeout(report, PAUSE);
-    return () => clearTimeout(timer);
-  }, [draft, value, wholeOnly]);
+    if (draft === value) return undefined;
+    setDraftPending(report, report);
+    const timer = wholeOnly ? undefined : setTimeout(report, PAUSE);
+    return () => {
+      clearTimeout(timer);
+      clearDraft(report);
+    };
+  }, [draft, value, wholeOnly, report]);
 
-  useEffect(() => () => report(), []);
+  useEffect(() => () => report(), [report]);
 
   const Field = multiline ? 'textarea' : 'input';
   return (
