@@ -48,7 +48,7 @@ test('an unknown id changes nothing', () => {
   }
 });
 test('the starter page has the approved sections and some decoration', () => {
-  const starter = createStarterPage();
+  const starter = createStarterPage('June');
   expect(starter.sections.map((s) => [s.type, s.width])).toEqual([['habits', 'full'], ['goals', 'half'], ['writing', 'half']]);
   expect(starter.sections[1].content.items.map((i) => i.text)).toEqual(['Exercise 15 days', 'Finish one book', 'Call grandma', 'Learn a new song']);
   expect(starter.decorations).toHaveLength(5);

@@ -1,17 +1,23 @@
 export const PAGE_WIDTH = 800;
 export const PAGE_MIN_HEIGHT = 1130;
 
+const HABIT_IDS = ['exercise', 'read', 'water', 'stretch', 'sleep'];
+
+const NEW_SECTIONS = {
+  habits: () => ({ title: 'Habits', width: 'full', content: { habitIds: HABIT_IDS } }),
+  goals: () => ({ title: 'Goals', width: 'half', content: { items: [] } }),
+  writing: () => ({ title: 'Notes', width: 'half', content: { text: '' } }),
+};
+export const createSection = (type, id) => ({ id, type, ...NEW_SECTIONS[type]() });
+
 // Positions are in page units. Array order is layer order: the last decoration is on top.
-export function createStarterPage() {
+export function createStarterPage(title) {
   return {
     formatVersion: 1,
-    title: 'June',
+    title,
     style: { paper: 'dotted', paperColor: '#FBFAFC' },
     sections: [
-      {
-        id: 'habits', type: 'habits', title: 'Habits', width: 'full',
-        content: { habitIds: ['exercise', 'read', 'water', 'stretch', 'sleep'] },
-      },
+      createSection('habits', 'habits'),
       {
         id: 'goals', type: 'goals', title: 'Goals', width: 'half',
         content: {

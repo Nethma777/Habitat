@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { TornEdge, Wash } from '../art/PageArt.jsx';
 import Section from '../sections/Section.jsx';
 import { PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
 
@@ -27,7 +28,8 @@ export default function PageCanvas({ page, tracking, today, scale = 1, onToggle,
         className={`paper paper-${page.style.paper}`}
         style={{ '--paper': page.style.paperColor, transform: `scale(${scale})` }}
       >
-        <div className="wash" aria-hidden="true" />
+        <Wash />
+        <TornEdge />
         <h1 className="page-title">{page.title}</h1>
         <div className="sections">
           {page.sections.map((section) => (

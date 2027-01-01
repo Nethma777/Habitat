@@ -14,6 +14,9 @@ export function lastDays(today, count, ahead = 0) {
 export const formatDay = (day) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(toUtc(day));
 
+export const formatMonth = (day) =>
+  new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(toUtc(day));
+
 export const weekdayLetter = (day) =>
   new Intl.DateTimeFormat('en-GB', { weekday: 'narrow', timeZone: 'UTC' }).format(toUtc(day));
 

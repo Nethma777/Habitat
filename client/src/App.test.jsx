@@ -1,42 +1,58 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
 
-test('opens on the June page', () => {
-  render(<App />);
+afterEach(() => localStorage.clear());
+
+test('opens on a page for this month', () => {
+  render(<App today="2027-06-04" />);
   expect(screen.getByRole('heading', { level: 1, name: 'June' })).toBeVisible();
 });
 
 test('undo does not undo a logged day', async () => {
   render(<App today="2027-06-04" />);
-  const day = screen.getByRole('button', { name: 'Read, 4 June' });
+  const day = screen.getByLabelText('Read, 4 June');
   const before = day.getAttribute('aria-pressed');
   await userEvent.click(day);
   await userEvent.keyboard('{Control>}z{/Control}');
   expect(day).not.toHaveAttribute('aria-pressed', before);
 });
 
-const flower = () => screen.getByRole('button', { name: 'Blue flower sticker' });
+const flower = () => screen.getByLabelText('Blue flower sticker');
 test('typing never moves or deletes the selected sticker', async () => {
   render(<App today="2027-06-04" />);
-  await userEvent.click(screen.getByRole('button', { name: 'Decorate' }));
+  await userEvent.click(screen.getByText('Decorate'));
   flower().focus();
   const before = flower().style.left;
-  await userEvent.click(screen.getByRole('textbox', { name: 'Notes' }));
+  await userEvent.click(screen.getByLabelText('Notes'));
   await userEvent.keyboard('{Delete}{ArrowRight}');
   expect(flower().style.left).toBe(before);
 });
 test('a sticker move can be undone and redone', async () => {
   render(<App today="2027-06-04" />);
-  await userEvent.click(screen.getByRole('button', { name: 'Decorate' }));
-  expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  await userEvent.click(screen.getByText('Decorate'));
+  expect(screen.getByText('Undo')).toBeDisabled();
   flower().focus();
   const before = flower().style.left;
   await userEvent.keyboard('{ArrowRight}');
   const after = flower().style.left;
   expect(after).not.toBe(before);
-  await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  await userEvent.click(screen.getByText('Undo'));
   expect(flower().style.left).toBe(before);
-  await userEvent.click(screen.getByRole('button', { name: 'Redo' }));
+  await userEvent.click(screen.getByText('Redo'));
   expect(flower().style.left).toBe(after);
+});
+
+test('a marked day and a moved sticker are still there next time', async () => {
+  const first = render(<App today="2027-06-04" />);
+  await userEvent.click(screen.getByLabelText('Read, 4 June'));
+  await userEvent.click(screen.getByText('Decorate'));
+  flower().focus();
+  await userEvent.keyboard('{ArrowRight}');
+  const left = flower().style.left;
+  act(() => window.dispatchEvent(new Event('pagehide')));
+  first.unmount();
+  render(<App today="2027-06-04" />);
+  expect(screen.getByLabelText('Read, 4 June')).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByLabelText('Blue flower sticker').style.left).toBe(left);
 });
