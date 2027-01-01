@@ -73,7 +73,7 @@ function SectionRow({ section, index, count, onAction }) {
         <button type="button" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => onAction({ type: 'section/move', id, toIndex: index - 1 })}>Up</button>
         <button type="button" aria-label={`Move ${title} down`} disabled={index === count - 1} onClick={() => onAction({ type: 'section/move', id, toIndex: index + 1 })}>Down</button>
         <button type="button" aria-label={`Make ${title} ${other} width`} onClick={() => onAction({ type: 'section/update', id, changes: { width: other } })}>
-          {other === 'full' ? 'Widen' : 'Halve'}
+          {other === 'full' ? 'Full width' : 'Half width'}
         </button>
         <button type="button" aria-label={`Remove ${title}`} onClick={() => (loss ? setAsking(true) : remove())}>Remove</button>
       </div>
@@ -86,6 +86,19 @@ function SectionRow({ section, index, count, onAction }) {
       )}
     </li>
   );
+}
+
+// Development only, to check speed on a very busy page.
+function CrowdButton({ onAction }) {
+  const crowd = () => {
+    const stickers = Object.entries(ART).filter(([, art]) => art.kind === 'sticker');
+    for (let i = 0; i < 100; i += 1) {
+      const [asset, { width, height }] = stickers[i % stickers.length];
+      const { decoration } = place('sticker', asset, width * 0.7, height * 0.7);
+      onAction({ type: 'decoration/add', decoration: { ...decoration, x: (i % 10) * 76, y: 40 + Math.floor(i / 10) * 104, angle: (i * 37) % 360 } });
+    }
+  };
+  return <button type="button" onClick={crowd}>Add 100 decorations</button>;
 }
 
 export default function Toolbox({ page, onAction }) {
@@ -116,6 +129,7 @@ export default function Toolbox({ page, onAction }) {
         <button type="button" onClick={() => addSection('goals')}>Add goals</button>
         <button type="button" onClick={() => addSection('habits')}>Add habits</button>
       </div>
+      {import.meta.env.DEV && <CrowdButton onAction={onAction} />}
     </aside>
   );
 }

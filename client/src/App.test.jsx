@@ -56,3 +56,9 @@ test('a marked day and a moved sticker are still there next time', async () => {
   expect(screen.getByLabelText('Read, 4 June')).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByLabelText('Blue flower sticker').style.left).toBe(left);
 });
+test('a new sticker is ready to move with the keyboard', async () => {
+  render(<App today="2027-06-04" />);
+  await userEvent.click(screen.getByText('Decorate'));
+  await userEvent.click(screen.getByLabelText('Add Heart'));
+  expect(screen.getByLabelText('Heart sticker')).toHaveFocus();
+});

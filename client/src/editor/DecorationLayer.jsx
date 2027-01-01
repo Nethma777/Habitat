@@ -90,9 +90,16 @@ const Decoration = memo(function Decoration({ decoration, decorating, selected, 
 
   return (
     <div
-      className={`decoration decoration-${decoration.kind}${selected ? ' is-selected' : ''}`}
+      className={`decoration decoration-${decoration.kind}${selected ? ' is-selected' : ''}${live ? ' is-moving' : ''}`}
       aria-label={nameOf(decoration)}
-      style={{ left: box.x, top: box.y, width: box.width, height: box.height, transform: `rotate(${box.angle}deg)` }}
+      style={{
+        // A drag only changes the transform, which browsers can do without redrawing the page.
+        left: decoration.x,
+        top: decoration.y,
+        width: box.width,
+        height: box.height,
+        transform: `${live ? `translate(${live.x - decoration.x}px, ${live.y - decoration.y}px) ` : ''}rotate(${box.angle}deg)`,
+      }}
       {...controls}
     >
       {Picture ? <Picture /> : <span className="decoration-words">{decoration.content.text}</span>}

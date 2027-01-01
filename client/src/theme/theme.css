@@ -54,7 +54,7 @@ button:disabled { opacity: .5; cursor: default; }
 .swatch { width: 18px; height: 18px; border: 1px solid var(--edge); border-radius: 50%; }
 .section-list { display: grid; gap: 14px; margin: 0 0 12px; padding: 0; list-style: none; }
 .section-row > input, .field input, .field textarea { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 9px; background: #fff; }
-.section-buttons { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; margin-top: 5px; }
+.section-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 5px; }
 .section-buttons button { min-height: 34px; padding: 3px 5px; font-size: 14px; }
 .ask { margin-top: 8px; padding: 12px; background: var(--note); border-radius: 9px; }
 .ask p { margin: 0 0 8px; }
@@ -71,6 +71,8 @@ button:disabled { opacity: .5; cursor: default; }
 .decoration-layer.is-decorating { overflow: visible; }
 .is-decorating .stage { padding-top: 44px; }
 .is-decorating .decoration { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+.decoration.is-moving { will-change: transform; }
+.wash, .torn { will-change: transform; }
 .is-decorating .decoration:active { cursor: grabbing; }
 .decoration.is-selected { outline: 2px solid var(--title); outline-offset: 5px; }
 .handle { position: absolute; width: 22px; height: 22px; border: 2px solid var(--title); background: #fff; border-radius: 50%; }

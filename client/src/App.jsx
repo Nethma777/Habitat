@@ -67,7 +67,9 @@ export default function App({ today = localToday() }) {
   useEffect(() => {
     if (!justAdded.current) return;
     justAdded.current = false;
-    stage.current?.querySelector('.is-selected')?.scrollIntoView?.({ block: 'center', inline: 'center' });
+    const added = stage.current?.querySelector('.is-selected');
+    added?.focus({ preventScroll: true });
+    added?.scrollIntoView?.({ block: 'center', inline: 'center' });
   }, [selectedId]);
 
   useEffect(() => {

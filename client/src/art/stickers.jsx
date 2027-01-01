@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 // Original artwork drawn for Habitat.
 const svg = (viewBox, children) => (
   <svg viewBox={viewBox} width="100%" height="100%" aria-hidden="true" focusable="false">
@@ -137,8 +139,8 @@ const sprigs = (
   </g>
 );
 
-const sticker = (name, width, height, Picture) => ({ name, kind: 'sticker', width, height, Picture });
-const strip = (name, Picture) => ({ name, kind: 'tape', width: 180, height: 50, Picture });
+const sticker = (name, width, height, Picture) => ({ name, kind: 'sticker', width, height, Picture: memo(Picture) });
+const strip = (name, Picture) => ({ name, kind: 'tape', width: 180, height: 50, Picture: memo(Picture) });
 
 export const ART = {
   'flower-blue': sticker('Blue flower', 110, 110, flower({ petal: '#a8c1ea', shade: '#8caade', edge: '#5f82c4' })),
