@@ -12,6 +12,8 @@ Release 1 is built in seven steps. Each ends with something that can be used and
 | 6. Full customizing and diary | Use five themes, 60 stickers, photos, lettering and diary pages | FR-15 to FR-25, FR-29 to FR-31, FR-47 to FR-49 |
 | 7. Privacy and launch check | Lock, export and delete, then test with real people | FR-05 to FR-07, all NFRs |
 
+**Left from step 2:** the server already stores time zone, first day of week and text size (FR-08), but the account screen offers only name and less movement. The others get a control when the screens that use them exist (steps 4 and 5). Decorated pages are still saved in the browser, not in the account, until step 3.
+
 ## Why this order
 
 - **The editor is first** because it is the hardest part, and the look is what attracts people. If our approach doesn't feel good, we find out before building around it.

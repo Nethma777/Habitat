@@ -21,7 +21,7 @@ const ZOOM = { min: 1, max: 3, step: 0.5 };
 
 const isTextField = (element) => element.matches?.('textarea, input:not([type=checkbox], [type=radio])');
 
-export default function App({ today: fixedToday }) {
+export default function App({ today: fixedToday, account }) {
   const today = useToday(fixedToday);
   const [history, setHistory] = useState(() => createHistory(load(PAGE_KEY, isPage) ?? createStarterPage(formatMonth(today))));
   const [tracking, setTracking] = useState(() => load(TRACKING_KEY, isTracking) ?? createSampleTracking(today));
@@ -114,6 +114,7 @@ export default function App({ today: fixedToday }) {
               {decorating ? 'Done' : 'Decorate'}
             </button>
           )}
+          {account}
         </div>
       </header>
 

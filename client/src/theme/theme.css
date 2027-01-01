@@ -300,3 +300,34 @@ button:disabled { opacity: .5; cursor: default; }
 .phone-tools .icon-button { width: 44px; height: 44px; }
 .phone-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #d3d5e4; }
 .phone-tabs button[aria-expanded='true']:enabled { background: var(--title); color: #fff; }
+
+/* Accounts: the inside cover of the journal */
+:root[data-reduced-motion='true'] * { transition: none !important; animation: none !important; }
+.cover { display: grid; place-items: center; min-height: 100dvh; padding: 24px 12px; }
+.cover-page { position: relative; width: min(100%, 440px); padding: 40px clamp(20px, 8vw, 48px) 32px; overflow: hidden; border-radius: 6px 18px 18px 6px; background: radial-gradient(var(--dots) 1px, transparent 1.4px) 0 0 / 22px 22px, var(--paper); box-shadow: inset 7px 0 #dcdaea, 0 8px 26px #47476722; }
+.cover-page > :not(.wash) { position: relative; }
+.cover-page > .wash { position: absolute; top: -34px; right: -56px; width: 290px; }
+.cover-name { margin: 0 0 56px; font: 400 29px/1 var(--font-heading); color: var(--title); }
+.cover h1 { margin: 0 0 20px; font: 400 32px/1.2 var(--font-heading); color: var(--title); outline: none; }
+.cover form { display: grid; gap: 16px; }
+.cover .primary { min-height: 46px; }
+.account-field { display: grid; gap: 4px; }
+.account-field label { font-weight: 600; }
+.account-field input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 9px; background: #fff; }
+.account-field input[aria-invalid] { border: 2px solid #a8324a; }
+.account-field p { margin: 0; font-size: 14px; }
+.field-problem, .form-error { color: #96263f; }
+.form-error, .notice { margin: 0; padding: 10px 12px; border-radius: 9px; background: #fbe4ea; }
+.notice { margin-bottom: 16px; background: #e0ecd9; }
+.tick { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.tick input { width: 20px; height: 20px; accent-color: var(--title); }
+.cover-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin: 18px 0 0; background: var(--paper); }
+.link { min-height: 32px; padding: 2px 0; border: 0; background: none; color: #4b558f; text-decoration: underline; text-underline-offset: 3px; }
+.link:hover:enabled { background: none; text-decoration-thickness: 2px; }
+.account-email { margin: 0 0 16px; overflow-wrap: anywhere; }
+.account-exit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px dashed #cfcce0; }
+.reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; padding: 7px 16px; background: #f6e7b4; font-size: 15px; }
+.reminder p { margin: 0; overflow-wrap: anywhere; }
+.opening { margin: 30vh 0; text-align: center; }
+.account-button { flex: none; width: 40px; padding: 0; border: 0; border-radius: 50%; background: #dbd0f3; font-weight: 600; }
+.is-phone .account-button { width: 44px; padding: 0; }

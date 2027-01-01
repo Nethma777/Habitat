@@ -15,10 +15,10 @@ import '@fontsource/eb-garamond';
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/600.css';
 import './theme/theme.css';
-import App from './App.jsx';
+import Root from './accounts/Root.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 );

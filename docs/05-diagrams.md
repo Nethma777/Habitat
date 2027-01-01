@@ -123,6 +123,7 @@ Habits, entries, moods and goals belong to the person, not to a page. That is wh
 ```mermaid
 erDiagram
     USERS ||--o{ SESSIONS : has
+    USERS ||--o{ EMAIL_TOKENS : receives
     USERS ||--o{ JOURNALS : owns
     USERS ||--o{ HABITS : tracks
     USERS ||--o{ MOODS : logs
@@ -158,6 +159,14 @@ erDiagram
         text token_hash UK
         boolean is_locked
         timestamp last_used_at
+    }
+    EMAIL_TOKENS {
+        int id PK
+        int user_id FK
+        text purpose
+        text token_hash UK
+        timestamp expires_at
+        timestamp used_at
     }
     JOURNALS {
         int id PK
