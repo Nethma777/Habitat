@@ -1,0 +1,123 @@
+import { memo, useRef, useState } from 'react';
+import { ART } from '../art/stickers.jsx';
+import { moveBox, resizeBox, rotateBox, toPagePoint } from './geometry.js';
+
+const STEP = 5;
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const WORDED = { note: 'Sticky note', label: 'Label' };
+
+export function nameOf(decoration) {
+  const { kind, asset, content } = decoration;
+  if (WORDED[kind]) return content.text ? `${WORDED[kind]}: ${content.text}` : WORDED[kind];
+  return `${ART[asset]?.name ?? 'Unknown'} ${kind}`;
+}
+
+const sameBox = (a, b) => ['x', 'y', 'width', 'height', 'angle'].every((key) => a[key] === b[key]);
+const boxOf = ({ x, y, width, height, angle }) => ({ x, y, width, height, angle });
+
+const Decoration = memo(function Decoration({ decoration, decorating, selected, scale, pageHeight, onSelect, onAction }) {
+  const drag = useRef(null);
+  const [live, setLive] = useState(null); // where it is during a drag, before it is saved
+  const box = live ?? decoration;
+  const Picture = ART[decoration.asset]?.Picture;
+
+  const update = (next) => onAction({ type: 'decoration/update', id: decoration.id, changes: boxOf(next) });
+
+  const pagePoint = (event) => toPagePoint(event.clientX, event.clientY, drag.current.pageRect, scale);
+
+  const start = (event) => {
+    if (drag.current || event.button !== 0) return;
+    const element = event.currentTarget;
+    drag.current = {
+      pointerId: event.pointerId,
+      mode: event.target.dataset.handle ?? 'move',
+      pageRect: element.parentElement.getBoundingClientRect(),
+      box: boxOf(decoration),
+    };
+    drag.current.from = pagePoint(event);
+    drag.current.next = drag.current.box;
+    element.setPointerCapture?.(event.pointerId);
+    onSelect(decoration.id);
+  };
+
+  const move = (event) => {
+    const d = drag.current;
+    if (d?.pointerId !== event.pointerId) return;
+    // Read the page position again so scrolling during a drag stays accurate.
+    d.pageRect = event.currentTarget.parentElement.getBoundingClientRect();
+    const point = pagePoint(event);
+    if (d.mode === 'resize') d.next = resizeBox(d.box, point);
+    else if (d.mode === 'rotate') d.next = rotateBox(d.box, point);
+    else d.next = moveBox(d.box, point.x - d.from.x, point.y - d.from.y, pageHeight);
+    setLive(d.next);
+  };
+
+  const end = (event, keep) => {
+    const d = drag.current;
+    if (d?.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setLive(null);
+    if (keep && !sameBox(d.next, d.box)) update(d.next);
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      onAction({ type: 'decoration/remove', id: decoration.id });
+    } else if (ARROWS[event.key]) {
+      event.preventDefault();
+      const size = event.shiftKey ? 1 : STEP;
+      const [dx, dy] = ARROWS[event.key];
+      const next = moveBox(decoration, dx * size, dy * size, pageHeight);
+      if (!sameBox(next, decoration)) update(next);
+    }
+  };
+
+  const controls = decorating
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-pressed': selected,
+        onPointerDown: start,
+        onPointerMove: move,
+        onPointerUp: (e) => end(e, true),
+        onPointerCancel: (e) => end(e, false),
+        onLostPointerCapture: (e) => end(e, false),
+        onFocus: () => onSelect(decoration.id),
+        onKeyDown,
+      }
+    : { role: 'img' };
+
+  return (
+    <div
+      className={`decoration decoration-${decoration.kind}${selected ? ' is-selected' : ''}`}
+      aria-label={nameOf(decoration)}
+      style={{ left: box.x, top: box.y, width: box.width, height: box.height, transform: `rotate(${box.angle}deg)` }}
+      {...controls}
+    >
+      {Picture ? <Picture /> : <span className="decoration-words">{decoration.content.text}</span>}
+      {decorating && selected && (
+        <>
+          <span className="handle handle-rotate" data-handle="rotate" aria-hidden="true" />
+          <span className="handle handle-resize" data-handle="resize" aria-hidden="true" />
+        </>
+      )}
+    </div>
+  );
+});
+
+export default function DecorationLayer({ decorations, decorating, selectedId, ...props }) {
+  return (
+    <div className={`decoration-layer${decorating ? ' is-decorating' : ''}`} data-testid="decoration-layer">
+      {decorations.map((decoration) => (
+        <Decoration
+          key={decoration.id}
+          decoration={decoration}
+          decorating={decorating}
+          selected={decorating && decoration.id === selectedId}
+          {...props}
+        />
+      ))}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatDay, lastDays, weekdayLetter } from '../tracking/tracking.js';
 import DraftText from './DraftText.jsx';
+import { newId } from '../editor/newId.js';
 
 function Habits({ section, tracking, today, days, ahead, onToggle }) {
   const dates = lastDays(today, days, ahead);
@@ -47,7 +48,7 @@ function Goals({ section, onChange }) {
   const add = (event) => {
     event.preventDefault();
     if (!text.trim()) return;
-    save([...items, { id: crypto.randomUUID(), text: text.trim(), done: false }]);
+    save([...items, { id: newId(), text: text.trim(), done: false }]);
     setText('');
   };
   return (

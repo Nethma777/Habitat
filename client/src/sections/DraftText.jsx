@@ -12,7 +12,10 @@ export default function DraftText({ value, onCommit, multiline = false, ...props
 
   const report = () => {
     const now = latest.current;
-    if (now.draft !== now.value) now.onCommit(now.draft);
+    if (now.draft === now.value) return;
+    // onCommit may return corrected text to show instead.
+    const corrected = now.onCommit(now.draft);
+    if (corrected !== undefined) setDraft(corrected);
   };
 
   useEffect(() => {
