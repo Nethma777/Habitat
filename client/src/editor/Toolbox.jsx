@@ -59,6 +59,7 @@ function SectionRow({ section, index, count, onAction }) {
   return (
     <li className="section-row">
       <DraftText
+        wholeOnly
         aria-label={`Name of ${title}`}
         value={title}
         onCommit={(text) => {

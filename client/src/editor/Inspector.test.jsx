@@ -50,3 +50,13 @@ test('notes have editable words', async () => {
   await fill('Text', 'hello');
   expect(onAction).toHaveBeenLastCalledWith({ type: 'decoration/update', id: 's1', changes: { content: { text: 'hello' } } });
 });
+test('a slow typist can finish a number', async () => {
+  const onAction = show();
+  const field = screen.getByLabelText('Width');
+  await userEvent.clear(field);
+  await userEvent.type(field, '2');
+  await new Promise((done) => setTimeout(done, 600));
+  expect(onAction).not.toHaveBeenCalled();
+  await userEvent.type(field, '00{Enter}');
+  expect(onAction).toHaveBeenCalledWith({ type: 'decoration/update', id: 's1', changes: expect.objectContaining({ width: 200 }) });
+});

@@ -2,7 +2,8 @@ import { useLayoutEffect, useState } from 'react';
 import { PAGE_WIDTH } from './page.js';
 
 // Shrinks the page to fit the space it is given, and never enlarges it.
-export function useFitScale(stage) {
+// `hidden` restarts measuring when the stage comes back.
+export function useFitScale(stage, hidden) {
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const fit = () => {
@@ -14,6 +15,6 @@ export function useFitScale(stage) {
     const observer = new ResizeObserver(fit);
     observer.observe(stage.current);
     return () => observer.disconnect();
-  }, [stage]);
+  }, [stage, hidden]);
   return scale;
 }

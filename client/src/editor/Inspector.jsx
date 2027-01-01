@@ -9,6 +9,7 @@ function NumberField({ label, unit, value, onNumber }) {
     <label className="field">
       <span>{label}</span>
       <DraftText
+        wholeOnly
         type="number"
         aria-label={label}
         value={shown}
