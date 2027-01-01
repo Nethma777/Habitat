@@ -1,0 +1,48 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import Section from '../sections/Section.jsx';
+import { PAGE_MIN_HEIGHT, PAGE_WIDTH } from './page.js';
+
+// The page keeps its own 800-unit size and is scaled as a whole, so saved positions always match.
+export default function PageCanvas({ page, tracking, today, scale = 1, onToggle, onSectionChange, onHeight, children }) {
+  const sheet = useRef(null);
+  const [height, setHeight] = useState(PAGE_MIN_HEIGHT);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const next = Math.max(PAGE_MIN_HEIGHT, sheet.current.offsetHeight);
+      setHeight(next);
+      onHeight?.(next);
+    };
+    measure();
+    if (!window.ResizeObserver) return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(sheet.current);
+    return () => observer.disconnect();
+  }, [onHeight]);
+
+  return (
+    <div className="sheet-space" style={{ width: PAGE_WIDTH * scale, height: height * scale }}>
+      <article
+        ref={sheet}
+        className={`paper paper-${page.style.paper}`}
+        style={{ '--paper': page.style.paperColor, transform: `scale(${scale})` }}
+      >
+        <div className="wash" aria-hidden="true" />
+        <h1 className="page-title">{page.title}</h1>
+        <div className="sections">
+          {page.sections.map((section) => (
+            <Section
+              key={section.id}
+              section={section}
+              tracking={tracking}
+              today={today}
+              onToggle={onToggle}
+              onChange={(changes) => onSectionChange(section.id, changes)}
+            />
+          ))}
+        </div>
+        {children}
+      </article>
+    </div>
+  );
+}
