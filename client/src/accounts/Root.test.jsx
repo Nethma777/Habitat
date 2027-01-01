@@ -3,7 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Root from './Root.jsx';
 
-const MAYA = { name: 'Maya', email: 'maya@example.com', emailConfirmed: true, timeZone: 'UTC', weekStart: 'monday', textSize: 'normal', reducedMotion: false };
+const JOURNALS = [200, { journals: [{ id: 3, name: 'My 2027', year: 2027, cover: 'sky', theme: 'rose', isArchived: false, pageCount: 1 }] }];
+const MAYA = { id: 1, name: 'Maya', email: 'maya@example.com', emailConfirmed: true, timeZone: 'UTC', weekStart: 'monday', textSize: 'normal', reducedMotion: false };
 let calls;
 // A pretend server: give it an answer for each "METHOD /path".
 function server(answers) {
@@ -11,7 +12,7 @@ function server(answers) {
   vi.stubGlobal('fetch', vi.fn(async (url, { method, body }) => {
     const key = `${method} ${url.replace('/api', '')}`;
     calls.push([key, body && JSON.parse(body)]);
-    const answer = answers[key];
+    const answer = answers[key] ?? (key === 'GET /journals' && answers['GET /me'] ? JOURNALS : undefined);
     if (!answer) throw new TypeError('Failed to fetch');
     const [status, json] = typeof answer === 'function' ? answer() : answer;
     return new Response(json ? JSON.stringify(json) : null, { status });
@@ -32,7 +33,7 @@ afterEach(() => {
 test('someone logged in sees their journal', async () => {
   server({ 'GET /me': [200, { user: MAYA }] });
   open();
-  expect(await screen.findByText('Decorate')).toBeVisible();
+  expect(await screen.findByText('Your journals')).toBeVisible();
   expect(screen.queryByText(/confirm your email/i)).toBeNull();
 });
 
@@ -45,7 +46,7 @@ test('signing up sends the details and time zone, then opens the journal', async
   await userEvent.type(screen.getByLabelText('Password'), 'correct horse');
   await userEvent.type(screen.getByLabelText('Date of birth'), '2000-05-20');
   await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
-  expect(await screen.findByText('Decorate')).toBeVisible();
+  expect(await screen.findByText('Your journals')).toBeVisible();
   expect(sent('POST /signup')).toEqual([{
     name: 'Maya', email: 'maya@example.com', password: 'correct horse', birthDate: '2000-05-20',
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -78,7 +79,7 @@ test('a wrong login says so, and a right one opens the journal', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('That email and password do not match.');
   await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
-  expect(await screen.findByText('Decorate')).toBeVisible();
+  expect(await screen.findByText('Your journals')).toBeVisible();
 });
 
 test('the password can be shown', async () => {
@@ -121,7 +122,7 @@ test('a confirmation link is used exactly once and the reminder goes away', asyn
   });
   open();
   expect(await screen.findByText('Your email is confirmed. Thank you!')).toBeVisible();
-  expect(await screen.findByText('Decorate')).toBeVisible();
+  expect(await screen.findByText('Your journals')).toBeVisible();
   expect(screen.queryByText(/please confirm your email/i)).toBeNull();
   expect(sent('POST /email/confirm')).toEqual([{ token: 'abc' }]);
 });
@@ -132,7 +133,7 @@ test('when the server cannot be reached it says so and can try again', async () 
   expect(await screen.findByRole('alert')).toHaveTextContent("We can't reach Habitat right now.");
   server({ 'GET /me': [200, { user: MAYA }] });
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('Decorate')).toBeVisible();
+  expect(await screen.findByText('Your journals')).toBeVisible();
 });
 
 test('the account screen saves settings and logs out', async () => {
@@ -142,7 +143,8 @@ test('the account screen saves settings and logs out', async () => {
     'POST /logout': [204],
   });
   open();
-  await userEvent.click(await screen.findByRole('button', { name: 'Account' }));
+  await title('Your journals');
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }));
   const name = screen.getByLabelText('Name');
   expect(screen.getByText('maya@example.com')).toBeVisible();
   await userEvent.clear(name);
@@ -154,13 +156,14 @@ test('the account screen saves settings and logs out', async () => {
   expect(document.documentElement.dataset.reducedMotion).toBe('true');
   await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
   expect(await title('Welcome back')).toBeVisible();
-  expect(screen.queryByText('Decorate')).toBeNull();
+  expect(screen.queryByText('Your journals')).toBeNull();
 });
 
 test('logging out everywhere uses the right request', async () => {
   server({ 'GET /me': [200, { user: MAYA }], 'POST /logout-all': [204] });
   open();
-  await userEvent.click(await screen.findByRole('button', { name: 'Account' }));
+  await title('Your journals');
+  await userEvent.click(screen.getByRole('button', { name: 'Account' }));
   await userEvent.click(screen.getByRole('button', { name: 'Log out on all devices' }));
   expect(await title('Welcome back')).toBeVisible();
   expect(sent('POST /logout-all')).toHaveLength(1);

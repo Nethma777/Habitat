@@ -13,8 +13,11 @@ export async function api(method, path, body) {
   }
   const answer = response && response.status !== 204 ? await response.json().catch(() => null) : null;
   if (response?.ok) return answer;
+  // The session ended. Root shows the log-in screen. A wrong password at log-in is not that.
+  if (response?.status === 401 && path !== '/login') window.dispatchEvent(new Event('habitat:logged-out'));
   const error = new Error(answer?.error ?? "We can't reach Habitat right now. Check your connection and try again.");
   error.status = response?.status ?? 0;
+  error.answer = answer;
   error.fields = answer?.fields ?? {};
   throw error;
 }

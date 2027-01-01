@@ -132,12 +132,10 @@ erDiagram
     USERS ||--o{ IMPORTANT_DATES : remembers
     USERS ||--o{ SAVED_DESIGNS : saves
     JOURNALS ||--o{ PAGES : contains
-    PAGES ||--o{ SECTIONS : has
-    PAGES ||--o{ DECORATIONS : has
     PAGES ||--o{ LETTERS : holds
     HABITS ||--o{ ENTRIES : has
     HABITS |o--o{ GOALS : counts
-    PHOTOS |o--o{ DECORATIONS : appears_in
+    PHOTOS }o--o{ PAGES : appears_in
 
     USERS {
         int id PK
@@ -173,6 +171,7 @@ erDiagram
         int user_id FK
         text name
         int year
+        text cover
         text theme
         boolean is_archived
     }
@@ -181,36 +180,12 @@ erDiagram
         int journal_id FK
         text page_type
         text title
-        date month
+        int month
         date page_date
         int position
-        jsonb style
+        jsonb content
         int version
         timestamp removed_at
-    }
-    SECTIONS {
-        int id PK
-        int page_id FK
-        text section_type
-        text title
-        int position
-        text width
-        jsonb settings
-        jsonb content
-    }
-    DECORATIONS {
-        int id PK
-        int page_id FK
-        int photo_id FK
-        text kind
-        text asset
-        float x
-        float y
-        float width
-        float height
-        float angle
-        int layer
-        jsonb content
     }
     PHOTOS {
         int id PK
@@ -285,10 +260,11 @@ erDiagram
 
 - One entry per `habit_id` and `entry_date`. One mood per `user_id` and `mood_date`.
 - Deleting a person deletes everything they own. Deleting a habit deletes its entries. Its linked goals stay, but stop counting.
-- `month` is the first day of a month, or empty for the general section. `page_date` is used by diary pages.
+- `content` holds a page's style, sections and decorations together, because a page is always opened and saved as a whole. Until photo storage arrives in step 6, photos are inside it too.
+- `month` is a number from 1 to 12 in the journal's year, or empty for the general section. `page_date` is used by diary pages.
 - `completed_at` is only for goals ticked by hand. Linked goals are calculated.
 - `LETTERS`, `IMPORTANT_DATES` and `SAVED_DESIGNS` arrive with Release 2.
-- Lists, books, money lines and similar page information live in `SECTIONS.content`, because nothing outside that page counts them.
+- Lists, books, money lines and similar page information live in the page's sections, because nothing outside that page counts them.
 - A section that shows tracked data stores only which habits, goals or dates to show.
 - Email and reset links need a small table of one-time codes, left to the builder. Release 3 adds reminder settings.
 

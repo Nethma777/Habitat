@@ -26,3 +26,4 @@ To stop the database, run `docker compose --env-file server/.env stop`. The acco
 - Use HTTPS in `APP_URL`, which also makes the cookie HTTPS-only.
 - Tell Express about the hosting company's proxy, so the limit on wrong tries counts each visitor separately.
 - Use a real email service.
+- Limit how much one account can store.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import App from '../App.jsx';
+import Journals from '../journals/Journals.jsx';
 import Account from './Account.jsx';
 import { api } from './api.js';
 import Welcome, { Cover } from './Welcome.jsx';
@@ -32,8 +32,9 @@ export default function Root() {
 
   const openLink = useCallback(async () => {
     const link = takeLink();
-    if (link?.purpose === 'reset') setResetToken(link.token);
-    if (link?.purpose === 'confirm') {
+    if (!link) return false;
+    if (link.purpose === 'reset') setResetToken(link.token);
+    if (link.purpose === 'confirm') {
       try {
         await api('POST', '/email/confirm', { token: link.token });
         setNotice('Your email is confirmed. Thank you!');
@@ -41,16 +42,22 @@ export default function Root() {
         setNotice(error.message);
       }
     }
+    return true;
   }, []);
 
   useEffect(() => {
-    const onHash = () => openLink().then(loadUser);
+    const onHash = () => openLink().then((used) => used && loadUser());
+    const onLoggedOut = () => setUser((known) => (known ? null : known));
+    window.addEventListener('habitat:logged-out', onLoggedOut);
     window.addEventListener('hashchange', onHash);
     if (!started.current) {
       started.current = true; // a link works once, so it must be sent once
-      onHash();
+      openLink().then(loadUser);
     }
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('habitat:logged-out', onLoggedOut);
+    };
   }, [openLink, loadUser]);
 
   useEffect(() => {
@@ -65,6 +72,7 @@ export default function Root() {
   const changeUser = (next) => {
     setUser(next);
     if (!next) {
+      window.history.replaceState(null, '', window.location.pathname);
       setAccountOpen(false);
       setNotice(null);
     }
@@ -119,7 +127,9 @@ export default function Root() {
             )}
           </div>
         )}
-        <App
+        <Journals
+          key={user.id}
+          userId={user.id}
           account={
             <button type="button" className="account-button" aria-label="Account" title="Account" onClick={() => setAccountOpen(true)}>
               {[...user.name][0].toUpperCase()}

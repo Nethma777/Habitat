@@ -8,28 +8,30 @@ import { useAutosave } from './editor/useAutosave.js';
 import { useFitScale } from './editor/useFitScale.js';
 import { useIsPhone } from './editor/useIsPhone.js';
 import { commit, createHistory, redo, undo } from './editor/history.js';
-import { createStarterPage, PAGE_MIN_HEIGHT } from './editor/page.js';
+import { PAGE_MIN_HEIGHT } from './editor/page.js';
 import { pageReducer } from './editor/pageReducer.js';
-import { isPage, isTracking, load } from './editor/storage.js';
+import { isTracking, load } from './editor/storage.js';
+import { startFrom, usePageSave } from './editor/usePageSave.js';
 import { useHasDrafts } from './sections/drafts.js';
-import { createSampleTracking, formatMonth, toggleEntry } from './tracking/tracking.js';
+import { createSampleTracking, toggleEntry } from './tracking/tracking.js';
 import { useToday } from './tracking/useToday.js';
 
-const PAGE_KEY = 'habitat:trial:page';
-const TRACKING_KEY = 'habitat:trial:tracking';
+// Habit marks stay in this browser until habits move to the account.
+export const trackingKey = (userId) => `habitat:tracking:${userId}`;
 const ZOOM = { min: 1, max: 3, step: 0.5 };
 
 const isTextField = (element) => element.matches?.('textarea, input:not([type=checkbox], [type=radio])');
 
-export default function App({ today: fixedToday, account }) {
+// `saved` is the page as the server has it: its id, version and page.
+export default function App({ userId, saved, today: fixedToday, account, nav }) {
   const today = useToday(fixedToday);
-  const [history, setHistory] = useState(() => createHistory(load(PAGE_KEY, isPage) ?? createStarterPage(formatMonth(today))));
-  const [tracking, setTracking] = useState(() => load(TRACKING_KEY, isTracking) ?? createSampleTracking(today));
+  const [start] = useState(() => startFrom(userId, saved));
+  const [history, setHistory] = useState(() => createHistory(start.page));
+  const [tracking, setTracking] = useState(() => load(trackingKey(userId), isTracking) ?? createSampleTracking(today));
   const page = history.present;
-  const saves = [
-    useAutosave(PAGE_KEY, page, isPage, (next) => setHistory(createHistory(next))),
-    useAutosave(TRACKING_KEY, tracking, isTracking, setTracking),
-  ];
+  const pageSave = usePageSave({ userId, id: saved.id, start, page, onLoad: (next) => setHistory(createHistory(next)) });
+  const marksSave = useAutosave(trackingKey(userId), tracking, isTracking, setTracking);
+  const saves = [pageSave, marksSave];
   const typing = useHasDrafts();
   const statuses = [...saves.map((s) => s.status), typing ? 'Saving' : 'Saved'];
   const status = ['Not saved yet', 'Saving', 'Saved'].find((s) => statuses.includes(s));
@@ -104,7 +106,7 @@ export default function App({ today: fixedToday, account }) {
   return (
     <div className={`app${isPhone ? ' is-phone' : ''}${daily ? ' is-daily' : ''}${decorating ? ' is-decorating' : ''}`}>
       <header className="bar">
-        <strong>Habitat</strong>
+        <a className="brand" href="#/"><strong>Habitat</strong></a>
         <div className="bar-actions">
           <span className={`status${status === 'Not saved yet' ? ' is-warning' : ''}`} aria-live="polite">{status}</span>
           <button type="button" disabled={!history.past.length} onClick={() => setHistory(undo)}>Undo</button>
@@ -117,10 +119,11 @@ export default function App({ today: fixedToday, account }) {
           {account}
         </div>
       </header>
+      {nav}
 
       {conflicts.length > 0 && (
         <div className="conflict" role="alert">
-          <p>This journal was also changed in another tab. Which version do you want?</p>
+          <p>This was also changed in another tab or on another device. Which version do you want?</p>
           <button type="button" onClick={() => conflicts.forEach((s) => s.keepMine())}>Keep this version</button>
           <button type="button" onClick={() => conflicts.forEach((s) => s.loadOther())}>Load the other version</button>
         </div>
@@ -128,7 +131,7 @@ export default function App({ today: fixedToday, account }) {
 
       {status === 'Not saved yet' && conflicts.length === 0 && (
         <div className="conflict" role="alert">
-          <p>Your latest changes are not saved. Space on this device may be full, so try removing a photo. Habitat keeps trying while this page is open.</p>
+          <p>{pageSave.problem ?? 'Your latest changes are not saved. Space on this device may be full. Habitat keeps trying while this page is open.'}</p>
         </div>
       )}
 
