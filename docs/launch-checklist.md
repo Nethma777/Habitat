@@ -21,7 +21,7 @@ The speed goal is met at a normal pace only. When the same 50 people send reques
 - [ ] Choose hosting for the server, database and photos, in a fitting country
 - [ ] Use HTTPS everywhere, with `APP_URL` starting with `https://`
 - [ ] Tell Express about the hosting company's proxy, so limits count each visitor separately
-- [ ] Send browser security headers with the pages, such as a content security policy
+- [x] Send browser security headers with the pages, such as a content security policy
 - [ ] Use a real email service, and check that its messages don't land in spam
 - [ ] Put photos in private storage
 - [ ] Encrypt the database, photos and backups in storage (NFR-04)

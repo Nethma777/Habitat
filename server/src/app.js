@@ -5,11 +5,14 @@ import { createLimits } from './accounts/limits.js';
 import { journalRoutes } from './journals/routes.js';
 import { photoRoutes } from './photos/routes.js';
 import { privacyRoutes } from './privacy/routes.js';
+import { safeHeaders, screens } from './screens.js';
 import { trackingRoutes } from './tracking/routes.js';
 
-export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits }) {
+export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits, clientFolder, trustProxy = false }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', trustProxy); // how many of the hosting company's computers stand in front of this one
+  app.use(safeHeaders({ isHttps: secureCookies }));
 
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store'); // never keep private answers in a browser cache
@@ -34,6 +37,7 @@ export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = fa
   app.use('/api', trackingRoutes({ pool }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
+  if (clientFolder) app.use(screens(clientFolder));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.status === 413) return res.status(413).json({ error: 'This page is too big to save. Try removing a photo.' });

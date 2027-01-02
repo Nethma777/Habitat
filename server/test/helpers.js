@@ -19,6 +19,7 @@ export function setup({ limits, ...options } = {}) {
   const photoStore = createPhotoStore(mkdtempSync(join(TEST_PHOTOS, 'run-')));
   const app = createApp({ pool, mailer, photoStore, appUrl: APP_URL, limits: { perAddress: 10000, perLogin: 10000, perUpload: 10000, ...limits }, ...options });
   return {
+    app,
     pool,
     photoStore,
     outbox,
