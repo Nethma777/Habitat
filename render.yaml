@@ -1,0 +1,22 @@
+# Tells Render (render.com) how to run Habitat on its free plan. Secrets are typed in on Render, never here.
+services:
+  - type: web
+    name: habitat-journal
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: "off" # a new version goes online only when someone presses Deploy
+    buildCommand: npm ci --include=dev --prefix client && npm run build --prefix client && npm ci --omit=dev --prefix server
+    startCommand: node server/src/index.js
+    healthCheckPath: /
+    envVars:
+      - { key: NODE_VERSION, value: "22" } # the newest 22
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: CLIENT_FOLDER, value: client/dist }
+      - { key: PHOTOS_IN, value: database } # Render's free plan forgets files when it sleeps
+      - { key: PHOTO_SPACE_MB, value: 30 } # for each person, because the free database holds 1 GB in all
+      - { key: TRUST_PROXY, value: 1 }
+      - { key: DATABASE_URL, sync: false } # from Neon
+      - { key: BREVO_API_KEY, sync: false } # from Brevo
+      - { key: MAIL_FROM, sync: false } # such as Habitat <you@example.com>
