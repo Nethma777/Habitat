@@ -70,7 +70,7 @@ Start with the [project documents](docs/README.md) for the scope, requirements, 
 - **Frontend:** React, Vite, the Tiptap writing editor and plain CSS
 - **Backend:** Node.js, Express
 - **Database:** PostgreSQL
-- **Tests:** Vitest, with 395 automatic tests
+- **Tests:** Vitest, with 405 automatic tests
 - **Hosting:** ready for a [free test version](docs/free-hosting.md)
 
 ## Run It
