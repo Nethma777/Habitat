@@ -2,6 +2,29 @@
 
 > A digital journal you decorate like paper, with habits that count themselves.
 
+![A shelf of decorated journals, each with its own cover](docs/images/journals.webp)
+
+**Release 1 is built and runs on your own computer.** It is not online yet. The [launch checklist](docs/launch-checklist.md) shows what is left.
+
+## A Look Inside
+
+| A month page | A diary page |
+|---|---|
+| ![A December page with habit leaves, goals, notes and stickers](docs/images/month.webp) | ![A night sky diary page with a question and writing](docs/images/diary.webp) |
+
+**A whole year of moods, drawn for you**
+
+![A year of moods as small coloured faces, one for each day](docs/images/year.webp)
+
+**Decorate on a laptop, log your day on a phone**
+
+<p>
+  <img src="docs/images/decorate.webp" width="70%" alt="The decorating tools beside a page: stickers, tape, photos, notes and more">
+  <img src="docs/images/today.webp" width="23%" alt="The Today screen on a phone, with moods and habits">
+</p>
+
+The person and the writing in these pictures are made up.
+
 ## The Problem
 
 Paper journals are beautiful, but you draw every tracker and count every day by hand. Habit apps count for you, but many feel boring and heavy. They rely on streaks and guilt, so one missed day makes people feel like they failed and quit. I wanted something I would actually enjoy opening every day.
@@ -24,6 +47,14 @@ It is for anyone aged 13 or over, and designed first for women in their 20s who 
 | You count your own goals | A goal like "Exercise 15 days" counts itself |
 | Guilt when you slip | Rest days are okay |
 
+## What You Can Do
+
+- **Make it yours:** ten themes with their own covers, 60+ stickers, tape, photos, notes and lettering
+- **Log your day:** habits you tick or count, a mood, and goals that count themselves
+- **Look back:** heat maps for the week, month and year, recaps and line charts
+- **Write:** diary pages with a question to start, lists, bold and italic
+- **Keep it private:** a PIN lock that the server keeps, a download of everything, and a real delete
+
 ## What We're Building
 
 - **Release 1, a beautiful journal that tracks:** accounts, journals, themes, paper, stickers, photos, habits, mood, goals, diary, heat maps and recaps
@@ -36,7 +67,12 @@ Start with the [project documents](docs/README.md) for the scope, requirements, 
 
 ## Tech Stack
 
-- **Frontend:** React
+- **Frontend:** React, Vite, the Tiptap writing editor and plain CSS
 - **Backend:** Node.js, Express
 - **Database:** PostgreSQL
-- **Deployment:** To be decided
+- **Tests:** Vitest, with 388 automatic tests
+- **Hosting:** to be decided
+
+## Run It
+
+You need Docker Desktop and Node 22.12 or newer. Follow the [server guide](server/README.md), then open http://localhost:5199.
