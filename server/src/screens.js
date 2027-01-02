@@ -3,7 +3,8 @@ import { join } from 'node:path';
 
 // Tells the browser to run only Habitat's own code, and never to show Habitat inside another website.
 // React and the writing editor set styles on the page, so styles may also be written inside it.
-const SAFE = {
+// On Vercel the same headers come from vercel.json, and a test compares the two.
+export const SAFE = {
   'Content-Security-Policy': [
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
     "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",

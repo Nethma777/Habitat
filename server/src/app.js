@@ -8,7 +8,8 @@ import { privacyRoutes } from './privacy/routes.js';
 import { safeHeaders, screens } from './screens.js';
 import { trackingRoutes } from './tracking/routes.js';
 
-export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits, clientFolder, trustProxy = false }) {
+// limitStore keeps counts of tries outside this server. later is told about work that goes on after an answer.
+export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = false, limits, clientFolder, trustProxy = false, limitStore, later = () => {} }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy); // how many of the hosting company's computers stand in front of this one
@@ -23,15 +24,15 @@ export function createApp({ pool, mailer, photoStore, appUrl, secureCookies = fa
     next();
   });
   const sessions = createSessions({ pool, secureCookies });
-  const { perUpload, perExport, perPassword } = createLimits(limits);
+  const { perUpload, perExport, perPassword } = createLimits(limits, limitStore);
   app.use('/api/photos', sessions.requireOpen);
   app.use('/api', photoRoutes({ pool, photoStore, perUpload, photoSpace: limits?.photoSpace }));
   // Older pages hold their photos inside, so they may be large, but only for someone who is logged in.
   app.use(['/api/journals', '/api/pages'], sessions.requireOpen, express.json({ limit: '12mb' }));
   app.use(express.json({ limit: '20kb' }));
 
-  app.use('/api', privacyRoutes({ pool, photoStore, mailer, sessions, perPassword, perExport }));
-  app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, sessions }));
+  app.use('/api', privacyRoutes({ pool, photoStore, mailer, sessions, perPassword, perExport, later }));
+  app.use('/api', accountRoutes({ pool, mailer, appUrl, limits, limitStore, sessions, later }));
   app.use('/api', journalRoutes({ pool }));
   app.use(['/api/days', '/api/habits', '/api/moods', '/api/goals'], sessions.requireOpen);
   app.use('/api', trackingRoutes({ pool }));

@@ -22,9 +22,9 @@ const LINKS = {
   },
 };
 
-export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
+export function accountRoutes({ pool, mailer, appUrl, sessions, limits, limitStore, later }) {
   const routes = Router();
-  const { perAddress, perLogin } = createLimits(limits);
+  const { perAddress, perLogin } = createLimits(limits, limitStore);
 
   async function emailLink(db, user, purpose) {
     const { hours, subject, text } = LINKS[purpose];
@@ -45,7 +45,7 @@ export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
       "SELECT count(*)::int AS sent FROM email_tokens WHERE user_id = $1 AND purpose = $2 AND created_at > now() - interval '1 hour'",
       [user.id, purpose],
     );
-    if (rows[0].sent < MAX_LINKS_PER_HOUR) (await emailLink(pool, user, purpose))();
+    if (rows[0].sent < MAX_LINKS_PER_HOUR) later((await emailLink(pool, user, purpose))());
   }
 
   // Checks a link and marks it as used in one step, so it can never work twice.
@@ -80,7 +80,7 @@ export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
       const taken = 'This email already has an account. Log in instead.';
       return res.status(409).json({ error: taken, fields: { email: taken } });
     }
-    made.send();
+    later(made.send());
     res.status(201).json({ user: publicUser(made.user) });
   });
 
@@ -132,12 +132,11 @@ export function accountRoutes({ pool, mailer, appUrl, sessions, limits }) {
   routes.post('/password/forgot', perAddress, async (req, res) => {
     // Answer first, then look. The wait is the same whether or not the account exists.
     res.status(204).end();
-    try {
+    const look = async () => {
       const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [readEmail(req.body?.email)]);
       if (rows.length) await sendAnotherLink(rows[0], 'reset');
-    } catch (error) {
-      console.error(error.stack);
-    }
+    };
+    later(look().catch((error) => console.error(error.stack)));
   });
 
   routes.post('/password/reset', perAddress, async (req, res) => {

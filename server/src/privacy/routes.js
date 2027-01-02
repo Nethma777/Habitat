@@ -11,7 +11,7 @@ import { createLock, isPin } from './lock.js';
 
 const wrong = (res, fields) => res.status(400).json({ error: 'Please check the marked fields.', fields });
 
-export function privacyRoutes({ pool, photoStore, mailer, sessions, perPassword, perExport }) {
+export function privacyRoutes({ pool, photoStore, mailer, sessions, perPassword, perExport, later }) {
   const routes = Router();
   const lock = createLock({ pool });
   const { requireUser, requireOpen } = sessions;
@@ -73,10 +73,11 @@ export function privacyRoutes({ pool, photoStore, mailer, sessions, perPassword,
     await sessions.end(req, res);
     res.status(204).end();
     // Anything that fails here is tried again every hour.
-    await deleteFiles(pool, photoStore).catch((error) => console.error('Could not delete a file yet:', error.code));
-    mailer
+    later(deleteFiles(pool, photoStore).catch((error) => console.error('Could not delete a file yet:', error.code)));
+    const goodbye = mailer
       .send({ to: email, subject: 'Your Habitat account is deleted', text: `Hi ${name},\n\nYour Habitat account and everything in it are deleted. Thank you for writing with us.\n\nIf you didn't do this, someone else knows your password. Please change it anywhere else you use it.` })
       .catch((error) => console.error('An email could not be sent:', error.code ?? error.name));
+    later(goodbye);
   });
   return routes;
 }

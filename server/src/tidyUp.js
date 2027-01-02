@@ -17,6 +17,7 @@ export async function deleteFiles(pool, photoStore) {
 export async function tidyUp(pool, photoStore) {
   await pool.query("DELETE FROM sessions WHERE last_used_at < now() - interval '30 days'");
   await pool.query("DELETE FROM email_tokens WHERE expires_at < now() - interval '1 day'");
+  await pool.query('DELETE FROM request_limits WHERE ends_at < now()');
   await pool.query("DELETE FROM pages WHERE removed_at < now() - interval '30 days'");
 
   await pool.query(`UPDATE photos SET unused_since = NULL WHERE unused_since IS NOT NULL AND ${USED}`);
